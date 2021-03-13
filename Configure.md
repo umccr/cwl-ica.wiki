@@ -94,6 +94,7 @@ The ica.yaml contains the following attributes
 
           * name: `name of workflow version`  # Set in workflow init,
           * path: `workflow version path`  # Set in workflow init
+          * modification_time: `workflow modification time`  # Used by GitHub actions to determine if this workflow should be 'auto-updated'
           * run-instances:  # Instances of this workflow version run
             * `wfr.run-id-1`
             * `wfr.run-id-2`
