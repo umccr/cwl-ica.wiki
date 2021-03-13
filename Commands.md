@@ -104,6 +104,79 @@ cwl-ica project-update \
   --access-token <access-token>
 ```
 
+## create-tool-from-template
+
+Initialise a tool from the cwl templates.  
+
+**Options**
+
+* tool-name
+* tool-version
+* cwl-version (optional - default is v1.1)
+
+**Usage**
+
+```shell
+cwl-ica create-tool-from-template \
+  --tool-name name-of-tool \
+  --tool-version version-of-tool
+```
+
+## create-workflow-from-template
+
+Initialise a workflow from the cwl templates
+
+**Options**
+
+* workflow-name
+* workflow-version
+* cwl-version (optional - default is v1.1)
+
+**Usage**
+
+```shell
+cwl-ica create-workflow-from-template \
+  --workflow-name name-of-workflow \
+  --workflow-version version-of-workflow
+```
+
+
+## create-expressions-from-template
+
+Initialise an expression from the cwl templates
+
+**Options**
+
+* expression-name
+* expression-version
+* cwl-version (optional - default is v1.1)
+
+**Usage**
+
+```shell
+cwl-ica create-expression-from-template \
+  --expression-name name-of-expression \
+  --expression-version version-of-expression
+```
+
+## create-schema-from-template
+
+Initialise a schema from the cwl templates
+
+**Options**
+
+* schema-name
+* schema-version
+* cwl-version (optional - default is v1.1)
+
+**Usage**
+
+```shell
+cwl-ica create-schema-from-template \
+  --schema-name name-of-schema \
+  --schema-version version-of-schema
+```
+
 ## tool validate
 
 Validates a CWL File of CommandLineTool prior to upload to ICA.  
@@ -120,13 +193,14 @@ See [contributions][contributions] for more information / example of a valid cwl
 
 **Options:**
 
-* --tool-path
+* tool-path
   * Path to cwl tool.  Must be inside `${CWL_ICA_REPO_PATH}`.
 
 **Usage**
 
 ```shell
-cwl-ica tool-validate --tool-path /path/to/tool.cwl
+cwl-ica tool-validate \
+  --tool-path /path/to/tool.cwl
 ```
 
 ## workflow validate
@@ -145,13 +219,14 @@ Validates a CWL Workflow file of Workflow prior to upload to ICA.
 
 **Options**
 
-* --workflow-path:
+* workflow-path:
   * Path to cwl workflow. Must be inside `${CWL_ICA_REPO_PATH}`
 
 **Usage:**
 
 ```shell
-cwl-ica workflow-validate --workflow-path /path/to/workflow.cwl
+cwl-ica workflow-validate \
+  --workflow-path /path/to/workflow.cwl
 ```
 
 ## tool init
@@ -162,10 +237,10 @@ Initialise / register a tool at `tool.yaml` and at
 Determine which projects the tool will be present in. 
 **Options**
 
-* --tool-path
+* tool-path
   * Path to tool
 
-* --projects (optional)
+* projects (optional)
   * Comma separated list of ICA projects to add tool to.  
   * Use 'all' to select all projects in `projects.yaml`.  
   *  For projects registered as 'production-projects' in `projects.yaml`.  The tool will be registered but not synced.  This is done **only** on a push to the *main* branch, the first seven characters of the commit id will be used as a suffix for the workflow version.  
@@ -187,18 +262,18 @@ Initialise / register a workflow at `workflow.yaml` and at
 Determine which projects the workflow will be present in. 
 **Options**
 
-* --workflow-path
+* workflow-path
   * Path to workflow
 
-* --workflow-name  \#TODO set character limit
+* workflow-name  \#TODO set character limit
   * Used as identifier in `workflow.yaml` and `projects.yaml` as an identifier
   * Also used for the prefix of the workflow name in ICA.  
 
-* --workflow-version \#TODO set character limit
+* workflow-version \#TODO set character limit
   * Used as identifier in `workflow.yaml` and `projects.yaml`.  
   * Also used for the prefix of the workflow version name in ICA.  
 
-* --projects (optional)
+* projects (optional)
   * Comma separated list of ICA projects to add workflow to.  
   * Use 'all' to select all projects in `projects.yaml`.  
   *  For projects registered as 'production-projects' in `projects.yaml`.  The tool will be registered but not synced.  This is done **only** on a push to the *main* branch, the first seven characters of the commit id will be used as a suffix for the workflow version.  

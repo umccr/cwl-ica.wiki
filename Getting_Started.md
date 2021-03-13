@@ -19,10 +19,9 @@ and downloading the latest installation script.
 
 You will need the following prerequisites:
 
-* bash
-* jq
 * conda
-* yq
+* jq (optional but very handy for many shortcuts)
+
 
 After downloading the installation script run: 
 
@@ -95,10 +94,25 @@ This will place the token in "${CONDA_PREFIX}/etc/conda/activate.d" directory.
 
 ## Building your first tool
 
-Now you're ready to build your first tool and validate it.  
-`cwl-ica tool-validate` can be the most labourious part of the process but for good reason. No one else will use your tool if it's not documented properly.  
+First we use the `cwl-ica create-tool-from-template` command to create a 
+file that we can expand on to build our first tool.  
 
-Check out [contributions][contributions.md] or our [examples][examples] section for more help on mastering your first cwl tool.  
+This will automatically create an id, label and doc for us, along with the author metadata namespaces for us to fill in.  
+
+The following command will create a tool under `tools/tabix/0.2.6/tabix-0.2.6.cwl`
+```shell
+cwl-ica create-tool-from-template \
+  --tool-name tabix \
+  --tool-version 0.2.6
+```
+
+Fill out the rest of the tool and then validate it. You should also test the tool locally (if possible).  
+
+`cwl-ica tool-validate` can be the most labourious part of the process but for good reason. 
+No one else will use your tool if it's not documented properly.  
+
+Check out [contributions][contributions.md] or our [examples][examples] section 
+for more help on mastering your first cwl tool.  
 
 ## Registering your tool
 
@@ -109,35 +123,48 @@ Now you've validated your tool, it's time to "register" it.  This will:
 3. Keep the tool up-to-date on ICA.    
 4. Create a user-friendly markdown document when pushed to the main branch.  
 
-You can register your tool with `cwl-ica tool-init`.  If you have an existing tool on ICA, you may connect it to this tool with `cwl-ica tool-add`.  Likewise, if you have an existing tool with a new project, you may connect this tool to your new ICA project with `cwl-ica add-tool-to-project`.  
+You can register your tool with `cwl-ica tool-init`.  If you have an existing tool on ICA, 
+you may connect it to this tool with `cwl-ica tool-add`.  Likewise, if you have an existing tool with a new project, you may connect this tool to your new ICA project with `cwl-ica add-tool-to-project`.  
 
 ## Building your first workflow
 
-If you've made it to this stage, congratulations! You've built a suite of tools and ready to stitch them together as a workflow.  
+If you've made it to this stage, congratulations! You've built a suite of tools and 
+ready to stitch them together as a workflow.  
 
-You will need to also 'validate' your workflow.  This may be pretty tedious and is easier if you've first 'validated' all of your tools.  
+Initialise the workflow through `cwl-ica create-workflow-from-template`. You will need to also 
+'validate' your workflow with `cwl-ica workflow-validate`.  
+This may be pretty tedious and is easier if you've first 'validated' all of your tools.  
 
 Once you've successfully run `cwl-ica workflow-validate`, it's time to register your workflow.  
 
 ## Registering your workflow
 
-Like a tool registry, registering your workflow will also keep it in sync on ICA, and create a user-friendly markdown document on the workflow when pushed to the main branch.  
+Like a tool registry, registering your workflow will also keep it in sync on ICA, 
+and create a user-friendly markdown document on the workflow when pushed to the main branch.  
 
-You can register your tool with `cwl-ica workflow-init`.  If you have an existing workflow on ICA, you may connect it to this workflow with `cwl-ica workflow-add`. Likewise, if you have an existing workflow with a new project, you may connect this workflow to your new ICA project with `cwl-ica add-workflow-to-project`.  
+You can register your tool with `cwl-ica workflow-init`.  If you have an existing workflow on ICA, 
+you may connect it to this workflow with `cwl-ica workflow-add`. 
+Likewise, if you have an existing workflow with a new project, you may connect this workflow 
+to your new ICA project with `cwl-ica add-workflow-to-project`.  
 
 ## Syncing your tools / workflows with ICA.  
 
-For non-production projects, tools and workflows will sync with the registered workflow id and workflow version on each push to the main branch.  You may also 'sync' your tool with the following commands:
+For non-production projects, tools and workflows will sync with the registered workflow id and 
+workflow version on each push to the main branch.  You may also 'sync' your tool with the following commands:
 
 `cwl-ica tool-sync` or `cwl-ica workflow-sync`.  
 
-For production tools / workflows, you will need to first push to the main branch which will create a new version suffix based on the git commit of the merge.  
+For production tools / workflows, you will need to first push to the main branch which will create 
+a new version suffix based on the git commit of the merge.  
 
-Since all pushes to the main branch are required to be a pull-request, it is recommended the workflow has been first been fully tested in a non-production project.  
+Since all pushes to the main branch are required to be a pull-request, it is recommended the workflow 
+has been first been fully tested in a non-production project.  
 
 ## Show others how to run your workflow / tool
 
-Registering a run instance of your workflow / tool will guide others how your workflow should be set up to run.  For tools, this means a plot showing the cpu and mem usage over time along with the duration of the tool length.  For workflows, this means a stacked bar chat of the cpu / mem usage over time along with the duration of the workflow.  
+Registering a run instance of your workflow / tool will guide others how your workflow should be set up to run.  
+For tools, this means a plot showing the cpu and mem usage over time along with the duration of the tool length.  
+For workflows, this means a stacked bar chat of the cpu / mem usage over time along with the duration of the workflow.  
 
 To register a run instance use either:  
 
@@ -145,7 +172,8 @@ To register a run instance use either:
 
 ## Optimising your workflow
 
-One can use the `overrides` setting to optimise the cpu and mem usage (or even change the docker container used by a step in a workflow or tool).  
+One can use the `overrides` setting to optimise the cpu and mem usage 
+(or even change the docker container used by a step in a workflow or tool).  
 
 In order to view the step ids of a workflow, run `cwl-ica get-workflow-step-ids`.  
 
@@ -155,15 +183,21 @@ Use these in the `overrides` settings to adjust the engine parameters for this s
 
 There are two recommended ways of running your workflow.  
 
-If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue]. Which should have all of the documentation that you need. 
+If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue]. 
+Which should have all of the documentation that you need. 
 
 1. Through postman
 
-   On each push to the main branch, the GitHub actions builds a postman-json for each project.  This can be imported into postman and allows a user to navigate through all registered workflows and to launch new workflows from the templates of registered runs for each workflow.
+   On each push to the main branch, the GitHub actions builds a postman-json for each project.  
+   This can be imported into postman and allows a user to navigate through all registered workflows and to 
+   launch new workflows from the templates of registered runs for each workflow.  
+   Once imported, you will need to update ICA_ACCESS_TOKEN in the `variable` in the top directory with a token that
+   belongs to the relevant project.   
   
 2. Copying a tool submission template
 
-   One may also use the `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id` to set up template to submit from.  
+   One may also use the `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id` 
+   to set up template to submit from.  
    Then edit the submission json and run via the following command.  
    This can then be launched via the `ica workflows versions launch <workflow-id> <workflow-version> input.json`
    
