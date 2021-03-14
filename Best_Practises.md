@@ -53,6 +53,7 @@ inputs:
     doc: |
       Number of threads for the tool to use.  
       Set automatically to the number of threads at runtime if not specified
+    type: int?
     inputBinding:
       # Call get_num_threads function
       prefix: "--threads"
