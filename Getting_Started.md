@@ -3,6 +3,7 @@
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Initialise a project](#initialise-a-project)
+- [Initialising a category](#initialising-a-category)
 - [Building your first tool](#building-your-first-tool)
 - [Registering your tool](#registering-your-tool)
 - [Building your first workflow](#building-your-first-workflow)
@@ -20,8 +21,8 @@ and downloading the latest installation script.
 You will need the following prerequisites:
 
 * conda
-* jq (optional but very handy for many shortcuts)
-
+* jq
+* yq (optional, but will need to be v4)
 
 After downloading the installation script run: 
 
@@ -48,11 +49,14 @@ If you are a member of the UMCCR domain or have forked this repo s.t you own it,
 git clone git@github.com:umccr/cwl-ica.git
 ```
 
-You will now need to run the configuration command so your conda environment knows where your local clone is:
+You will now need to run the configuration command so that your conda environment knows where your local clone is:
 
 ```bash
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
-cwl-ica configure --repo-path /path/to/local-repository-clone
+cwl-ica configure \
+  --repo-path /path/to/local-repository-clone \
+  --username "Your name" \
+  --useremail "Your@email"
 ```
 
 Great job! You've now configured your project.  
@@ -69,28 +73,41 @@ conda activate cwl-ica
 First check out the list of registered projects in the repo with:
 
 ```bash
-cat "${CWL_ICA_REPO_PATH}/config/projects.yaml"
+yq eval '. | keys' "${CWL_ICA_REPO_PATH}/config/projects.yaml"
 ```
 
 If you would like to add a project run the following command:
 
 ```bash
 cwl-ica project-init \
-  --project-id xxxx-yyyy... \
-  --project-name my-registered-project \
-  --access-token <project-access-token>
+  --project-id "xxxx-yyyy..." \
+  --project-name "my-registered-project" \
+  --access-token "<project-access-token>"
 ```
 
 To determine the project id, and project name you will need to run 
 `ica projects list`.  
 
-To obtain the access token, you will need to log in to relevant project context and then running the following command:
+To obtain the access token, you will need to log in to ICA and then running the following command:
 
 ```bash
-ica tokens create --api-key="<your api key>"
+ica tokens create --api-key="<your api key>" --project-name "your-project-name"
 ```
 
-This will place the token in "${CONDA_PREFIX}/etc/conda/activate.d" directory.  
+This will place a long-lasting token in `${CONDA_PREFIX}/etc/conda/activate.d` directory under `<project_name>_access_token.sh`.  
+
+## Initialising a category
+
+Save yourself having to trawl through a plethora of workflows to find the one you're after.  
+You may assign a workflow to multiple categories. 
+A category does NOT have to be registered before registering your tool or workflow.  
+Categories are registered on ICA, but a given category may span multiple projects.  
+
+```bash
+cwl-ica category-init \
+  --category-name "name of category" \
+  --category-description "optional, can instead use a large text field instead"
+```
 
 ## Building your first tool
 
@@ -108,7 +125,7 @@ cwl-ica create-tool-from-template \
 
 Fill out the rest of the tool and then validate it. You should also test the tool locally (if possible).  
 
-`cwl-ica tool-validate` can be the most labourious part of the process but for good reason. 
+`cwl-ica tool-validate` can be the most laborious part of the process but for good reason. 
 No one else will use your tool if it's not documented properly.  
 
 Check out [contributions][contributions.md] or our [examples][examples] section 
@@ -194,7 +211,7 @@ Which should have all of the documentation that you need.
    Once imported, you will need to update ICA_ACCESS_TOKEN in the `variable` in the top directory with a token that
    belongs to the relevant project.   
   
-2. Copying a tool submission template
+2. Copying a tool / workflow submission template
 
    One may also use the `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id` 
    to set up template to submit from.  

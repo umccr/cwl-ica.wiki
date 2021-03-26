@@ -3,10 +3,19 @@
 - [configure](#configure)
 - [project init](#project-init)
 - [project update](#project-update)
+- [category-init](#category-init)
+- [create-tool-from-template](#create-tool-from-template)
+- [create-workflow-from-template](#create-workflow-from-template)
+- [create-expressions-from-template](#create-expressions-from-template)
+- [create-schema-from-template](#create-schema-from-template)
 - [tool validate](#tool-validate)
 - [workflow validate](#workflow-validate)
+- [expression validate](#expression-validate)
+- [schema validate](#schema-validate)
 - [tool init](#tool-init)
 - [workflow init](#workflow-init)
+- [expression init](#expression-init)
+- [schema init](#schema-init)
 - [tool add](#tool-add)
 - [workflow add](#workflow-add)
 - [tool sync](#tool-sync)
@@ -22,7 +31,8 @@
 - [copy-workflow-submission-template](#copy-workflow-submission-template)
 - [GitHub Actions](#github-actions)
 
-> References to `project.yaml`, `workflow.yaml` and `tool.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
+> References to `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
+
 
 ## configure
 
@@ -34,13 +44,22 @@ This command also creates `configuration.yaml` in the repo path if not already p
 **Options:**
 
 * repo-path
-  * Path to the local clone of the cwl-ica git repository.  
-
+  * Path to the local clone of the cwl-ica git repository.
+* username
+  * The username used when generating an author tag for a CWL tool, expression or workflow
+  * This updates `config/user.yaml`
+* useremail
+  * The email address used when generating an author tag for a CWL tool, expression or workflow
+  * This updates `config/user.yaml`
 **Usage:**
 
 ```
-cwl-ica configure --repo-path /abs/path/to/repository
+cwl-ica configure \
+  --repo-path /abs/path/to/repository \
+  --username "Alexis Lucattini" \ 
+  --email "Alexis.Lucattini@umccr.org"
 ```
+
 
 ## project init
 
@@ -77,11 +96,12 @@ cwl-ica project-init \
   --is-production
 ```
 
+
 ## project update
 
 Update a project
 
-This project must be registered in ICA and in `project.yaml}`.  
+This project must be registered in ICA and in `project.yaml`.  
 
 This command is most-commonly used to update a project's expired access token, to rename a project in `project.yaml` or change a project's id in `project.yaml` OR to migrate a project from in development to *production*.  
 
@@ -104,6 +124,27 @@ cwl-ica project-update \
   --access-token <access-token>
 ```
 
+## category-init
+
+Create a category in `category.yaml`.  
+When registering tools and workflows, you may use the `--categories` command.  This will be reflected in the catalogue
+AND on ICA.  A tool or workflow may belong to multiple categories.  
+
+**Options**
+
+* category-name
+* category-description (optional)
+
+**Usage:**
+
+```shell
+# Create a category
+cwl-ica category-init \
+  --category-name "name of category" \
+  --category-description "whats the theme"
+```
+
+
 ## create-tool-from-template
 
 Initialise a tool from the cwl templates.  
@@ -121,6 +162,7 @@ cwl-ica create-tool-from-template \
   --tool-name name-of-tool \
   --tool-version version-of-tool
 ```
+
 
 ## create-workflow-from-template
 
@@ -159,6 +201,7 @@ cwl-ica create-expression-from-template \
   --expression-version version-of-expression
 ```
 
+
 ## create-schema-from-template
 
 Initialise a schema from the cwl templates
@@ -167,7 +210,6 @@ Initialise a schema from the cwl templates
 
 * schema-name
 * schema-version
-* cwl-version (optional - default is v1.1)
 
 **Usage**
 
@@ -177,11 +219,14 @@ cwl-ica create-schema-from-template \
   --schema-version version-of-schema
 ```
 
+
 ## tool validate
 
 Validates a CWL File of CommandLineTool prior to upload to ICA.  
 
-See [contributions][contributions] for more information / example of a valid cwltool.  The basics are:
+See [contributions][contributions] for more information / example of a valid cwltool.  
+
+The basics are:
 
 * tool must pass `cwltool --strict --validate`.  
 * inputs, outputs, requirements and hints section should all be in [key-format].
@@ -203,11 +248,14 @@ cwl-ica tool-validate \
   --tool-path /path/to/tool.cwl
 ```
 
+
 ## workflow validate
 
 Validates a CWL Workflow file of Workflow prior to upload to ICA.
 
-[contributions][contributions] for more information / example of a valid cwl workflow.  The basics are:
+[contributions][contributions] for more information / example of a valid cwl workflow.  
+
+The basics are:
 
 * workflow must pass `cwltool --strict --validate`.  
 * workflow in packed format must also pass `cwltool --strict --validate`.  
@@ -228,6 +276,62 @@ Validates a CWL Workflow file of Workflow prior to upload to ICA.
 cwl-ica workflow-validate \
   --workflow-path /path/to/workflow.cwl
 ```
+
+
+## expression validate
+
+Validates a CWL expression file of expression prior to upload to ICA.
+
+[contributions][contributions] for more information / example of a valid cwl expression.  
+
+The basics are:
+
+* expression must pass `cwltool --strict --validate`.  
+* expression in packed format must also pass `cwltool --strict --validate`.
+* expression must contain 'id', 'label' and 'doc attributes'
+* An author description must be present.  
+* Resource requirements must be specified in 'hints' section.   
+* `label` and `doc` must be present for each input and output of the expression.
+
+**Options**
+
+* expression-path:
+  * Path to cwl expression. Must be inside `${CWL_ICA_REPO_PATH}`
+
+**Usage:**
+
+```shell
+cwl-ica expression-validate \
+  --expression-path /path/to/expression.cwl
+```
+
+
+## schema validate
+
+Validates a CWL schema file of Workflow prior to upload to ICA.
+
+[contributions][contributions] for more information / example of a valid cwl schema.  The basics are:
+
+* schema must pass `cwltool --strict --validate`.  
+* schema in packed format must also pass `cwltool --strict --validate`.  
+* inputs, outputs, steps, requirements section should all be in [key-format].
+* `id`, `label` and `doc` must be present for schema doc.  
+* `label` and `doc` must be present for each input and output and steps.  
+* An author description must be present.  
+* Each step must link to a separate file. No step is to be written 'in-place'.  
+
+**Options**
+
+* schema-path:
+  * Path to cwl schema. Must be inside `${CWL_ICA_REPO_PATH}`
+
+**Usage:**
+
+```shell
+cwl-ica schema-validate \
+  --schema-path /path/to/workflow.cwl
+```
+
 
 ## tool init
 
@@ -251,6 +355,7 @@ Determine which projects the tool will be present in.
 cwl-ica tool-init \
   --projects project[,additional-projects] \
   --tool-path /path/to/tool.cwl \
+  --categories comma,separated,list
 ```
 
 
@@ -265,14 +370,6 @@ Determine which projects the workflow will be present in.
 * workflow-path
   * Path to workflow
 
-* workflow-name  \#TODO set character limit
-  * Used as identifier in `workflow.yaml` and `projects.yaml` as an identifier
-  * Also used for the prefix of the workflow name in ICA.  
-
-* workflow-version \#TODO set character limit
-  * Used as identifier in `workflow.yaml` and `projects.yaml`.  
-  * Also used for the prefix of the workflow version name in ICA.  
-
 * projects (optional)
   * Comma separated list of ICA projects to add workflow to.  
   * Use 'all' to select all projects in `projects.yaml`.  
@@ -283,8 +380,43 @@ Determine which projects the workflow will be present in.
 ```shell
 cwl-ica workflow-init \
   --projects project[,additional-projects] \
-  --workflow-path /path/to/workflow.cwl
+  --workflow-path /path/to/workflow.cwl \
+  --categories comma,separated,list
 ```
+
+
+## expression init
+
+Initialise / register an expression at `expression.yaml`
+
+**Options**
+
+* expression-path
+  * Path to expression
+
+**Usage**
+
+```shell
+cwl-ica expression-init \
+  --expression-path /path/to/expression.cwl
+```
+
+## schema init
+
+Initialise / register a schema at `schema.yaml`
+
+**Options**
+
+* schema-path
+  * Path to expression
+
+**Usage**
+
+```shell
+cwl-ica schema-init \
+  --schema-path /path/to/schema.cwl
+```
+
 
 ## tool add
 
@@ -306,6 +438,7 @@ This tool may be already registered in `tool.yaml`
 * workflow-version
   * The workflow version registered by ICA
 
+
 ## workflow add
 
 Map an existing workflow and workflow version for a project to a workflow path
@@ -325,6 +458,7 @@ This tool may be already registered in `workflow.yaml`
   * The workflow id registered by ICA (must start with wfl.)
 * workflow-version
   * The workflow version registered by ICA
+  
 
 ## tool sync
 
@@ -372,8 +506,9 @@ This requires a confirmation for each project via user-input which can be overri
 ```
 cwl-ica workflow-sync \
   --workflow-path /path/to/workflow \
-  --projects project[,project2] \
+  --projects project[,project2]
 ```
+
 
 ## add tool to project
 
@@ -395,6 +530,7 @@ cwl-ica add-tool-to-project \
   --project project
 ```
 
+
 ## add workflow to project
 
 Adds an existing workflow to a project.  One must then run `cwl-ica workflow-sync project` in order to sync / register the project on ICA.  The workflow must be registered in `workflow.yaml`.
@@ -414,6 +550,7 @@ cwl-ica add-workflow-to-project \
   --workflow-path /path/to/workflow.cwl \
   --project project
 ```
+
 
 ## register tool run instance id
 
@@ -435,6 +572,7 @@ cwl-ica register-tool-run-instance-id \
   --tool-run-instance-id wfr... \
   --project project
 ```
+
 
 ## register workflow run instance id
 
@@ -461,6 +599,7 @@ cwl-ica get-workflow-step-ids \
   --workflow-path /path/to/workflow.cwl
 ```
 
+
 ## list-tool-runs
 
 Get a list of runs for each tool
@@ -483,6 +622,7 @@ cwl-ica list-tool-runs \
   --tool-path /path/to/tool.cwl \
   --project (optional)
 ```
+
 
 ## list-workflow-runs
 
@@ -507,6 +647,7 @@ cwl-ica list-workflow-runs \
   --project (optional)
 ```
 
+
 ## copy-tool-submission-template
 
 Copy the tool submission template for a tool run
@@ -521,8 +662,7 @@ Copy the tool submission template for a tool run
   * The run instance id to copy from
 * output-file (optional)
   * json stdout if not specified
-
-
+  
 **Usage:**
 
 ```
@@ -532,6 +672,7 @@ cwl-ica copy-tool-submission-template \
   --tool-run-instance-id wfr... \
   --output-file input.json
 ```
+
 
 ## copy-workflow-submission-template 
 
@@ -557,6 +698,7 @@ cwl-ica copy-workflow-submission-template \
   --workflow-run-instance-id wfr...
   --output-file input.json
 ```
+
 
 ## GitHub Actions
 

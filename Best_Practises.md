@@ -3,7 +3,7 @@
 - [Structuring your workflow and tool collections](#structuring-your-workflow-and-tool-collections)
 - [Options Etiquette](#options-etiquette)
   - [Auto-setting the memory and threads parameters.](#auto-setting-the-memory-and-threads-parameters)
-  - [When pre and post processing steps are sometimes required?](#when-pre-and-post-processing-steps-are-sometimes-required)
+  - [When pre and post processing steps are sometimes required within a tool](#when-pre-and-post-processing-steps-are-sometimes-required-within-a-tool)
 
 ## Structuring your workflow and tool collections
 
@@ -59,9 +59,9 @@ inputs:
       valueFrom: "$(get_num_threads(self))"
 ```
 
-### When pre and post processing steps are sometimes required?
+### When pre and post processing steps are sometimes required within a tool
 
-Rather than using "ShellCommandRequirement" to hack together some ugly arguments, use `eval` in a listing to ensure all of your input's values and prefixes are still set in the `inputs` section.  Make sure to use the `'"\${@}"'` syntax which will make sure all of your input parameters are still quoted as expected.  
+Rather than using "ShellCommandRequirement" to hack together some ugly arguments, use `eval` in a listing to ensure all of your input's values and prefixes are still able to be set in the `inputs` section.  Make sure to use the `'"\${@}"'` syntax which will make sure all of your input parameters are still quoted as expected.  
 
 See the example of sambamba sort below:
 
