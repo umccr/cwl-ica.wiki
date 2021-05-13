@@ -1,83 +1,159 @@
 # Commands <!-- omit in toc -->
 
-- [configure](#configure)
-- [project init](#project-init)
-- [project update](#project-update)
-- [category-init](#category-init)
-- [create-tool-from-template](#create-tool-from-template)
-- [create-workflow-from-template](#create-workflow-from-template)
-- [create-expressions-from-template](#create-expressions-from-template)
-- [create-schema-from-template](#create-schema-from-template)
-- [tool validate](#tool-validate)
-- [workflow validate](#workflow-validate)
-- [expression validate](#expression-validate)
-- [schema validate](#schema-validate)
-- [tool init](#tool-init)
-- [workflow init](#workflow-init)
-- [expression init](#expression-init)
-- [schema init](#schema-init)
-- [tool add](#tool-add)
-- [workflow add](#workflow-add)
-- [tool sync](#tool-sync)
-- [workflow sync](#workflow-sync)
-- [add tool to project](#add-tool-to-project)
-- [add workflow to project](#add-workflow-to-project)
-- [register tool run instance id](#register-tool-run-instance-id)
-- [register workflow run instance id](#register-workflow-run-instance-id)
-- [get workflow step ids](#get-workflow-step-ids)
-- [list-tool-runs](#list-tool-runs)
-- [list-workflow-runs](#list-workflow-runs)
-- [copy-tool-submission-template](#copy-tool-submission-template)
-- [copy-workflow-submission-template](#copy-workflow-submission-template)
-- [GitHub Actions](#github-actions)
+- [Configuration commands](#configuration-commands)
+  - [configure repo](#configure-repo)
+  - [configure tenant](#configure-tenant)
+  - [configure user](#configure-user)
+- [ICA Initialisers](#ica-initialisers)
+  - [project init](#project-init)
+  - [category init](#category-init)
+- [Set Default Commands](#set-default-commands)
+  - [set default tenant](#set-default-tenant)
+  - [set default project](#set-default-project)
+  - [set default user](#set-default-user)
+- [List Commands](#list-commands)
+  - [list categories](#list-categories)
+  - [list projects](#list-projects)
+  - [list tenants](#list-tenants)
+  - [list users](#list-users)
+- [CWL Creation Commands](#cwl-creation-commands)
+  - [create tool from template](#create-tool-from-template)
+  - [create workflow from template](#create-workflow-from-template)
+  - [create expressions from template](#create-expressions-from-template)
+  - [create schema from template](#create-schema-from-template)
+- [Validation Commands](#validation-commands)
+  - [tool validate](#tool-validate)
+  - [workflow validate](#workflow-validate)
+  - [expression validate](#expression-validate)
+  - [schema validate](#schema-validate)
+- [Initialisers](#initialisers)
+  - [tool init](#tool-init)
+  - [workflow init](#workflow-init)
+  - [expression init](#expression-init)
+  - [schema init](#schema-init)
+- [Sync commands](#sync-commands)
+  - [tool sync](#tool-sync)
+  - [workflow sync](#workflow-sync)
+- [Add to project commands](#add-to-project-commands)
+  - [add tool to project](#add-tool-to-project)
+  - [add workflow to project](#add-workflow-to-project)
+  - [register tool run instance id :construction:](#register-tool-run-instance-id-construction)
+  - [register workflow run instance id :construction:](#register-workflow-run-instance-id-construction)
+  - [get workflow step ids :construction:](#get-workflow-step-ids-construction)
+  - [copy-tool-submission-template :construction:](#copy-tool-submission-template-construction)
+  - [copy-workflow-submission-template :construction:](#copy-workflow-submission-template-construction)
+  - [GitHub Actions :construction:](#github-actions-construction)
 
-> References to `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
+> References to `tenant.yaml`, `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
 
 
-## configure
+## Configuration commands
+
+### configure repo
 
 Configure the path to the repository by adding the CWL_ICA_REPO_PATH env var   
 to your conda env activate.d directory.  This variable is unset upon deactivate.  
 You MUST reactivate the environment after setting this value.  
-This command also creates `configuration.yaml` in the repo path if not already present.   
 
 **Options:**
 
 * repo-path
   * Path to the local clone of the cwl-ica git repository.
-* username
-  * The username used when generating an author tag for a CWL tool, expression or workflow
-  * This updates `config/user.yaml`
-* useremail
-  * The email address used when generating an author tag for a CWL tool, expression or workflow
-  * This updates `config/user.yaml`
+
 **Usage:**
 
 ```
-cwl-ica configure \
+cwl-ica configure-repo \
   --repo-path /abs/path/to/repository \
-  --username "Alexis Lucattini" \ 
-  --email "Alexis.Lucattini@umccr.org"
 ```
 
+### configure tenant
 
-## project init
+Configure the path to the repository,  
+Path to repo is set in ${CONDA_PREFIX}/etc/conda/activate.d, therefore
+You MUST reactivate the environment after running this command.  
+The repository directory must already exist.
+
+**Options:**
+
+* tenant-id
+  * The tenant-id to be mapped
+* tenant-name
+  * The name of the tenant to be mapped
+* set-as-default (optional)
+  * Set this tenant as the default tenant 
+  * You will need to deactivate and reactivate the conda environment for this to take effect.
+
+**Usage:**
+
+```
+cwl-ica configure-tenant \
+  --tenant-id "<tenant-id>" \
+  --tenant-name "<tenant-name>" \
+  --set-as-default
+``` 
+
+### configure user
+
+Create a user in `user.yaml`. 
+This adds the username, and user's email and user orcid identifier inside <CWL_ICA_REPO_PATH>/config/user.yaml
+The username, user email and identifier are present in the label of each tool and workflow when 
+`--username` is specified in `create-*-from-template` commands.  
+
+**Options:**
+
+* username
+  * The users name, can be "FirstName LastName"
+* email
+  * The email address of the user
+* identifier (optional)
+  * The ORCID identifier for your user
+* set-as-default (optional)
+  * Set this user as the default user
+  * You will need to deactivate / reactivate the conda environment for this to take effect.
+
+**Usage:**
+
+```
+cwl-ica configure-user \
+  --username "Alexis Lucattini" \
+  --email "Alexis.Lucattini@umccr.org" \
+  --identifier "https://orcid.org/0000-0001-9754-647X" \
+  --set-as-default
+``` 
+
+## ICA Initialisers
+
+### project init
 
 Initialise a project in `project.yaml`  
 
 This project must be registered in ICA, use `ica projects list` to view available projects.  
 
+Add in a project to 'project.yaml' in the configuration folder.
+  The project name does not necessarily need to match the name of the project in ica, although that may be
+  convenient. One must specify an api-key by specifying the --project-api-key-name variable s.t when CWL_ICA_API_KEY_SH is run
+  with the value of --project-api-key-name set as the env var PROJECT_API_KEY_PATH, will return an api-key for this project.
+  Your api-key is not saved in a file, it is just used to generate a project-level access token.
+  --project-abbr is used for when multiple projects are under the one tenant. One cannot use the same workflow name across
+  multiple projects in the one tenant.
+
 **Options:**
 
 * project-id
-  * Use `ica projects list` to view all available project names and thier ids.
+  * Use `ica projects list` to view all available project names and their ids.
 * project-name
   * Use `ica projects list` to view all available project names and their ids
   * Also used by other commands as the name of a project.
+  * The project-name does not necessarily need to be the name of te 
 * access-token
   * Sets this env var as ICA_ACCESS_TOKEN_<PROJECT_NAME> in the conda env activate.d directory.  Can be updated with cwl-ica project-update --access-token=\<new-access-token\>
 * is-production
-  * Setting this parameter will register the project as a *production project*.  Production projects do not cannot be *synced* with `cwl-ica tool-sync` or `cwl-ica workflow-sync` and new ica workflow-versions are instead automatically created on pushes to the main branch. 
+  * Setting this parameter will register the project as a *production project*.  Production projects do not cannot be *synced* with `cwl-ica tool-sync` or `cwl-ica workflow-sync` and new ica workflow-versions are instead automatically created on pushes to the main branch.
+* tenancy-id
+  * Used when your organisation is mapped over multiple tenancy ids. Best to put it in now as a set / forget
+* tenancy-name
+  * Can be used instead of tenancy-id if `cwl-ica configure-tenant` has been set
 
 **Usage:**
 
@@ -93,42 +169,14 @@ cwl-ica project-init \
   --project-id xxxx-yyyy... \
   --project-name my-registered-project \
   --access-token <project-access-token> \
-  --is-production
+  estis-production
 ```
 
+### category init
 
-## project update
-
-Update a project
-
-This project must be registered in ICA and in `project.yaml`.  
-
-This command is most-commonly used to update a project's expired access token, to rename a project in `project.yaml` or change a project's id in `project.yaml` OR to migrate a project from in development to *production*.  
-
-**Options:**
-
-* project-id
-* new-project-id (optional)
-* project-name
-* new-project-name (optional)
-* access-token (optional)
-* production boolean (optional)
-
-**Usage:**
-
-```
-# Update an access token in activate.d directory.  
-cwl-ica project-update \
-  --project-id xxxx-yyyy... \
-  --project-name my-registered-project \
-  --access-token <access-token>
-```
-
-## category-init
-
-Create a category in `category.yaml`.  
-When registering tools and workflows, you may use the `--categories` command.  This will be reflected in the catalogue
-AND on ICA.  A tool or workflow may belong to multiple categories.  
+Initialises a category in `${CWL_ICA_REPO_PATH}/config/category.yaml`.  
+Categories are like tags and can be used as a filter to search for workflows / tools.  
+A tool / workflow may have multiple categories.  
 
 **Options**
 
@@ -144,67 +192,254 @@ cwl-ica category-init \
   --category-description "whats the theme"
 ```
 
+## Set Default Commands
 
-## create-tool-from-template
+### set default tenant
+
+Set the default tenant by specifying the tenant name.  
+Tenant must be registered in `${CWL_ICA_REPO_PATH}/config/tenant.yaml`.  
+You must deactivate and reactivate the conda environment in order for this setting to take effect.  
+
+**Options**
+
+* tenant-name
+
+**Usage**
+
+```shell
+cwl-ica set-default-tenant \
+  --tenant-name "umccr"
+```
+
+### set default project
+
+Set the default project by specifying the project name.  
+Project must be registered in `${CWL_ICA_REPO_PATH}/config/project.yaml`
+You must deactivate and reactivate the conda environment in order for this setting to take effect.   
+
+**Options**
+
+* tenant-name
+
+**Usage**
+
+```shell
+cwl-ica set-default-project \
+  --project-name "development"
+```
+
+### set default user
+
+Set the default user by specifying the user name.  
+Project must be registered in `${CWL_ICA_REPO_PATH}/config/user.yaml`
+You must deactivate and reactivate the conda environment in order for this setting to take effect.   
+
+**Options**
+
+* tenant-name
+
+**Usage**
+
+```shell
+cwl-ica set-default-user \
+  --user-name "Alexis Lucattini"
+```
+
+## List Commands
+
+### list categories
+
+Get a list of categories.  
+
+List all categories in `${CWL_ICA_REPO_PATH}/config/category.yaml`.  
+
+**Options:**
+
+> None
+
+**Usage:**
+
+```
+cwl-ica list-categories
+```
+
+### list projects
+
+Get a list of projects.  
+
+List all projects in `${CWL_ICA_REPO_PATH}/config/project.yaml`.  
+
+**Options:**
+
+> None
+
+**Usage:**
+
+```
+cwl-ica list-project
+```
+
+### list tenants
+
+Get a list of tenants.  
+
+List all tenants in `${CWL_ICA_REPO_PATH}/config/tenant.yaml`.  
+
+**Options:**
+
+> None
+
+**Usage:**
+
+```
+cwl-ica list-tenant
+```
+
+### list users
+
+Get a list of users.  
+
+List all users in `${CWL_ICA_REPO_PATH}/config/user.yaml`.  
+
+**Options:**
+
+> None
+
+**Usage:**
+
+```
+cwl-ica list-user
+```
+
+## CWL Creation Commands
+
+### create tool from template
 
 Initialise a tool from the cwl templates.  
+
+We initialise a tool with all of the bells / schema and whistles.
+This creates a file under <CWL_ICA_REPO_PATH>/tools/<tool_name>/<tool_version>/<tool_name>__<tool_version>.cwl
+
+The tool will have the bare minimum inputs and is ready for you to edit.
+This command does NOT register the tool under `tool.yaml`, should you change your mind, you can easily just delete the file.
+Remember that for each input and output that you **MUST** add in a label and doc attribute.
+
+For readability purposes we recommend that you place the 'id' attribute of each input and output as the yaml key.
+Remember, that the username isn't necessarily the creator of the software, but the person building the CWLTool file.
+
+The `--username` must be first registered in `${CWL_ICA_REPO_PATH}/config/user.yaml`.
+You may use the command "cwl-ica configure-user" to do that.
+
+We make sure that --tool-name and --tool-version are appropriate names for folders / files, no special characters or spaces.
+
+Make sure that the --tool-version argument is in x.y.z format.  If additional patch / metadata is required use
+x.y.z__<patch_string>.
+
 
 **Options**
 
 * tool-name
 * tool-version
-* cwl-version (optional - default is v1.1)
+* username
 
 **Usage**
 
 ```shell
 cwl-ica create-tool-from-template \
   --tool-name name-of-tool \
-  --tool-version version-of-tool
+  --tool-version version-of-tool \
+  --username "Alexis Lucattini"
 ```
 
 
-## create-workflow-from-template
+### create workflow from template
 
-Initialise a workflow from the cwl templates
+We initialise a workflow with all of the bells / schema and whistles.
+This creates a file under `${CWL_ICA_REPO_PATH}/workflows/<workflow_name>/<workflow_version>/<workflow_name>__<workflow_version>.cwl`
+
+The workflow will have the bare minimum inputs and is ready for you to edit.
+This command does NOT register the tool under workflow.yaml, should you change your mind, you can easily just delete the file.
+Remember that for each input and output that you add in a label attribute and a doc attribute.
+
+For readability purposes we recommend that you place the 'id' attribute of each input and output as the yaml key.
+Remember, that the username isn't necessarily the creator of the software, but the person building the CWLWorkflow file.
+
+The --username must be first registered in `${CWL_ICA_REPO_PATH}/config/user.yaml`.
+You may use the command "cwl-ica configure-user" to do that.
+
+We make sure that `--workflow-name` and `--workflow-version` are appropriate names for folders / files, no special characters or spaces.
+
+Make sure that the --workflow-version argument is in x.y.z format. 
+If additional patch / metadata information is required, then use x.y.z__<patch_string>.
 
 **Options**
 
 * workflow-name
 * workflow-version
-* cwl-version (optional - default is v1.1)
+* username
 
 **Usage**
 
 ```shell
 cwl-ica create-workflow-from-template \
   --workflow-name name-of-workflow \
-  --workflow-version version-of-workflow
+  --workflow-version version-of-workflow \
+  --username "Alexis Lucattini"
 ```
 
 
-## create-expressions-from-template
+### create expressions from template
 
-Initialise an expression from the cwl templates
+We initialise a expression with all of the bells / schema and whistles.
+This creates a file under `${CWL_ICA_REPO_PATH}/expressions/<expression_name>/<expression_version>/<expression_name>__<expression_version>.cwl`
+
+The expression will have the bare minimum inputs and is ready for you to edit.
+This command does NOT register the expression under expression.yaml, should you change your mind, you can easily just delete the file.
+Remember that for each input and output that you add in a label attribute and a doc attribute.
+
+For readability purposes we recommend that you place the 'id' attribute of each input and output as the yaml key.
+Remember, that the username isn't necessarily the creator of the software, but the person building the CWLExpression file.
+
+The --username must be first registered in <CWL_ICA_REPO_PATH>/config/user.yaml.
+You may use the command "cwl-ica configure-user" to do that.
+
+We make sure that --expression-name and --expression-version are appropriate names for folders / files, no special characters or spaces.
+
+Make sure that the --expression-version argument is in x.y.z format.  If additional patch is required use
+x.y.z__<patch_string>.
 
 **Options**
 
 * expression-name
 * expression-version
-* cwl-version (optional - default is v1.1)
+* username
 
 **Usage**
 
 ```shell
 cwl-ica create-expression-from-template \
   --expression-name name-of-expression \
-  --expression-version version-of-expression
+  --expression-version version-of-expression \
+  --username "Alexis Lucattini"
 ```
 
 
-## create-schema-from-template
+### create schema from template
 
-Initialise a schema from the cwl templates
+We initialise a schema with all of the bells / schema and whistles.
+This creates a file under <CWL_ICA_REPO_PATH>/schema/<schema_name>/<schema_version>/<schema_name>__<schema_version>.cwl
+
+The schema will have the bare minimum inputs and is ready for you to edit.
+This command does NOT register the schema under schema.yaml, should you change your mind, you can easily just delete the file.
+Remember that for each input and output that you add in a label attribute and a doc attribute.
+
+For readability purposes we recommend that you place the 'id' attribute of each input and output as the yaml key.
+
+We make sure that --schema-name and --schema-version are appropriate names for folders / files, no special characters or spaces.
+
+Make sure that the --schema-version argument is in x.y.z format.  If additional patch is required use
+x.y.z__<patch_string>.
+
 
 **Options**
 
@@ -219,10 +454,13 @@ cwl-ica create-schema-from-template \
   --schema-version version-of-schema
 ```
 
+## Validation Commands
 
-## tool validate
+### tool validate
 
-Validates a CWL File of CommandLineTool prior to upload to ICA.  
+Validate a CWL File of CommandLineTool.   
+This must be done prior to registering the tool with the "cwl-ica tool-init" command.
+The CWL tool must be in the tools/ directory under `${CWL_ICA_REPO_PATH}` 
 
 See [contributions][contributions] for more information / example of a valid cwltool.  
 
@@ -249,9 +487,11 @@ cwl-ica tool-validate \
 ```
 
 
-## workflow validate
+### workflow validate
 
-Validates a CWL Workflow file of Workflow prior to upload to ICA.
+Validate a CWL File of CommandLineTool. 
+This must be done prior to registering the workflow with the "cwl-ica workflow-init" command.
+The CWL workflow must be in the workflows/ directory under `${CWL_ICA_REPO_PATH}`  
 
 [contributions][contributions] for more information / example of a valid cwl workflow.  
 
@@ -278,9 +518,11 @@ cwl-ica workflow-validate \
 ```
 
 
-## expression validate
+### expression validate
 
-Validates a CWL expression file of expression prior to upload to ICA.
+Validate a CWL File of CommandLineTool. 
+This must be done prior to registering the workflow with the "cwl-ica workflow-init" command.
+The CWL workflow must be in the workflows/ directory under `${CWL_ICA_REPO_PATH}`.    
 
 [contributions][contributions] for more information / example of a valid cwl expression.  
 
@@ -306,9 +548,11 @@ cwl-ica expression-validate \
 ```
 
 
-## schema validate
+### schema validate
 
-Validates a CWL schema file of Workflow prior to upload to ICA.
+Validate a CWL File of CommandLineExpression.   
+This must be done prior to registering the schema with the "cwl-ica schema-init" command.
+The CWL schema must be in the schemas/ directory under `${CWL_ICA_REPO_PATH}`.  
 
 [contributions][contributions] for more information / example of a valid cwl schema.  The basics are:
 
@@ -332,11 +576,22 @@ cwl-ica schema-validate \
   --schema-path /path/to/workflow.cwl
 ```
 
+## Initialisers
 
-## tool init
+### tool init
 
 Initialise / register a tool at `tool.yaml` and at
 `projects.yaml` (if `--projects` used).
+
+Add in a tool to `tool.yaml` in the configuration folder.  
+The should have been created with cwl-ica create-tool-from-template and then validated with tool-validate.
+We will also run a validation on the tool.  
+For each project listed, a new workflow id is created if no other version of this tool exists.
+A workflow version is also created for non-production projects.  
+
+When `--projects=all`, `--tenants` is checked and only all projects across specified tenants are updated.  
+If `--tenants=all` or `--tenants` is not defined and `${CWL_ICA_DEFAULT_TENANT}`  
+is not defined then all projects across all tenants are updated.  
 
 Determine which projects the tool will be present in. 
 **Options**
@@ -347,7 +602,13 @@ Determine which projects the tool will be present in.
 * projects (optional)
   * Comma separated list of ICA projects to add tool to.  
   * Use 'all' to select all projects in `projects.yaml`.  
-  *  For projects registered as 'production-projects' in `projects.yaml`.  The tool will be registered but not synced.  This is done **only** on a push to the *main* branch, the first seven characters of the commit id will be used as a suffix for the workflow version.  
+  *  For projects registered as 'production-projects' in `projects.yaml`.  The tool will be registered but not synced.  This is done **only** on a push to the *main* branch, the first seven characters of the commit id will be used as a suffix for the workflow version.
+  
+* tenants (optional)
+  * List of tenants to filter by
+  
+* categories (optional)
+  * List of categories to add to the workflow
 
 **Usage**
 
@@ -359,12 +620,22 @@ cwl-ica tool-init \
 ```
 
 
-## workflow init
+### workflow init
 
-Initialise / register a workflow at `workflow.yaml` and at
-`projects.yaml` (if `--projects` used).
+Add in a workflow to 'workflow.yaml' in the configuration folder.
+The should have been created with cwl-ica create-workflow-from-template and then validated with workflow-validate.
+We will also run a validation on the workflow.
+For each project listed, a new workflow id is created if no other version of this workflow exists.
+A workflow version is also created for non-production projects.
+
+When `--projects=all`, `--tenants` is checked and only all projects across specified tenants are updated.  
+If `--tenants=all` or `--tenants` is not defined and `${CWL_ICA_DEFAULT_TENANT}`  
+is not defined then all projects across all tenants are updated.  
+
 
 Determine which projects the workflow will be present in. 
+
+
 **Options**
 
 * workflow-path
@@ -375,19 +646,29 @@ Determine which projects the workflow will be present in.
   * Use 'all' to select all projects in `projects.yaml`.  
   *  For projects registered as 'production-projects' in `projects.yaml`.  The tool will be registered but not synced.  This is done **only** on a push to the *main* branch, the first seven characters of the commit id will be used as a suffix for the workflow version.  
 
+* tenants (optional)
+  * List of tenants to filter by
+  
+* categories (optional)
+  * List of categories to add to the workflow
+
 **Usage**
 
 ```shell
 cwl-ica workflow-init \
   --projects project[,additional-projects] \
+  --tenants
   --workflow-path /path/to/workflow.cwl \
   --categories comma,separated,list
 ```
 
 
-## expression init
+### expression init
 
-Initialise / register an expression at `expression.yaml`
+Add in an expression to 'expression.yaml' in the configuration folder.
+This should have been created with `cwl-ica create-expression-from-template` and then validated with `cwl-ica expression-validate`.
+We will also run a validation on the expression.
+
 
 **Options**
 
@@ -401,7 +682,7 @@ cwl-ica expression-init \
   --expression-path /path/to/expression.cwl
 ```
 
-## schema init
+### schema init
 
 Initialise / register a schema at `schema.yaml`
 
@@ -417,55 +698,19 @@ cwl-ica schema-init \
   --schema-path /path/to/schema.cwl
 ```
 
+## Sync commands
 
-## tool add
+### tool sync
 
-Map an existing workflow and workflow version for a project to a tool path.  
-This tool may be already registered in `tool.yaml`
+Sync a tool to `tool.yaml` in the configuration folder
+The tool should have been created with cwl-ica create-tool-from-template and then validated with tool-validate.
+The tool must exist in `tool.yaml`.  Please use `cwl-ica tool-init` to add this tool to tool.yaml.
+We will also run a validation on the tool before syncing.
+For each project listed, the workflow version is patched with this version.
 
-**Options**
-
-* tool-path
-  * Path to tool
-* tool-name
-  * Used as identifier in `tool.yaml` and `projects.yaml`.
-* tool-version
-  * Used as an identifier in `tool.yaml` and `projects.yaml`
-* project
-  * Project this workflow is bound to
-* workflow-id
-  * The workflow id registered by ICA (must start with wfl.)
-* workflow-version
-  * The workflow version registered by ICA
-
-
-## workflow add
-
-Map an existing workflow and workflow version for a project to a workflow path
-This tool may be already registered in `workflow.yaml`
-
-**Options**
-
-* workflow-path
-  * Path to workflow
-* workflow-name
-  * Used as identifier in `workflow.yaml` and `projects.yaml`.
-* workflow-version
-  * Used as an identifier in `workflow.yaml` and `projects.yaml`
-* project
-  * Project this workflow is bound to
-* workflow-id
-  * The workflow id registered by ICA (must start with wfl.)
-* workflow-version
-  * The workflow version registered by ICA
-  
-
-## tool sync
-
-Update the md5sum attribute in `tool.yaml`.   
-Sync a tool with ICA endpoint for a given project or for all projects.   
-This will first validate the tool using `cwl-ica tool-validate` before trying to sync.  
-This requires a confirmation for each project via user-input which can be overridden by using the `--yes` flag.  
+When `--projects=all`, `--tenants` is checked and only all projects across specified tenants are updated.  
+If `--tenants=all` or `--tenants` is not defined and `${CWL_ICA_DEFAULT_TENANT}`  
+is not defined then all projects across all tenants are updated.  
 
 **Options:**  
 
@@ -475,6 +720,8 @@ This requires a confirmation for each project via user-input which can be overri
   * Comma separated list of ICA projects to add workflow to.  
   * Use 'all' to select all projects in `projects.yaml`. 
   * Production projects will NOT be synced
+* tenants (optional)
+  * List of tenants, used only if `--projects=all`.  
 
 **Usage:**
 
@@ -484,13 +731,15 @@ cwl-ica tool-sync \
   --projects project[,project2] \
 ```
 
+### workflow sync
 
-## workflow sync
-
-Update the md5sum attribute in `workflow.yaml`.  
-Sync a workflow with ICA endpoint for a given project or for all projects.  
-This will first validate the workflow using `cwl-ica workflow-validate` before trying to sync.  
-This requires a confirmation for each project via user-input which can be overridden by using the `--yes` flag.  
+Sync a workflow to 'workflow.yaml' in the configuration folder
+The workflow should have been created with cwl-ica create-workflow-from-template and then validated with workflow-validate.
+The workflow must exist in `workflow.yaml`.  Please use `cwl-ica workflow-init` to add this workflow to workflow.yaml.
+We will also run a validation on the workflow before syncing.
+For each project listed, the workflow version is patched with this version.
+When `--projects=all`, `--tenants` is checked. If `--tenants=all` or `--tenants` is not defined and `${CWL_ICA_DEFAULT_TENANT}`
+is not defined then all projects across all tenants are updated.
 
 **Options:**  
 
@@ -500,6 +749,8 @@ This requires a confirmation for each project via user-input which can be overri
   * Comma separated list of ICA projects to add workflow to.  
   * Use 'all' to select all projects in `projects.yaml`. 
   * Production projects will NOT be synced
+* tenants (optional)
+  * List of tenants, used only if `--projects=all`. 
 
 **Usage:**
 
@@ -509,10 +760,15 @@ cwl-ica workflow-sync \
   --projects project[,project2]
 ```
 
+## Add to project commands
 
-## add tool to project
+### add tool to project
 
-Adds an existing tool to a project.  One must then run `cwl-ica tool-sync project` in order to sync / register the project on ICA.  The tool must be registered in `tool.yaml`.
+Adds an existing tool to a project. The tool must be registered in `tool.yaml`.
+
+Please use `cwl-ica tool-init` to add this tool to `tool.yaml`.
+We will also run a validation on the tool before syncing.
+For each project listed, the workflow version is patched with this version.
 
 **Options:**
 
@@ -520,7 +776,6 @@ Adds an existing tool to a project.  One must then run `cwl-ica tool-sync projec
   * The path to the cwl tool
 * project
   * The name of the project to register the tool with
-
 
 **Usage:**
 
@@ -530,10 +785,13 @@ cwl-ica add-tool-to-project \
   --project project
 ```
 
+### add workflow to project
 
-## add workflow to project
+Add an existing workflow from `workflow.yaml` to a project
+The workflow must exist in `workflow.yaml`.  Please use `cwl-ica workflow-init` to add this workflow to `workflow.yaml`.
+We will also run a validation on the workflow before syncing.
+For each project listed, the workflow version is patched with this version.
 
-Adds an existing workflow to a project.  One must then run `cwl-ica workflow-sync project` in order to sync / register the project on ICA.  The workflow must be registered in `workflow.yaml`.
 
 **Options:**
 
@@ -552,7 +810,7 @@ cwl-ica add-workflow-to-project \
 ```
 
 
-## register tool run instance id
+### register tool run instance id :construction:
 
 Register a run instance of a tool of the tool cpu / mem usage over time. 
 This writes out a json file under `runs/tools/tool-path.<wfr.id>.json`
@@ -574,13 +832,13 @@ cwl-ica register-tool-run-instance-id \
 ```
 
 
-## register workflow run instance id
+### register workflow run instance id :construction:
 
 Register a run instance of a workflow, collates the cpu / mem usage over time of each task run as well as a stacked area chart of the total resources used. As such can provide user with estimated run time metrics.  
 This writes out a json file under `runs/workflows/workflow-path.<wfr-id>.json`.  
 
 
-## get workflow step ids
+### get workflow step ids :construction:
 
 Get the ids of all steps in a workflow.  
 Prints two - tab delimited column of step id, step label.  
@@ -600,55 +858,7 @@ cwl-ica get-workflow-step-ids \
 ```
 
 
-## list-tool-runs
-
-Get a list of runs for each tool
-
-Prints two - tab delimited column of workflow run id, project
-
-The run id can be used in `cwl-ica copy-tool-submission-template` to replicate a run.  
-
-**Options:**
-
-* tool-path
-  * Path to tool.cwl
-* projects
-  * Restricts to projects run 
-
-**Usage:**
-
-```
-cwl-ica list-tool-runs \
-  --tool-path /path/to/tool.cwl \
-  --project (optional)
-```
-
-
-## list-workflow-runs
-
-Get a list of runs for each workflow
-
-Prints two - tab delimited column of workflow run id, project
-
-The run id can be used in `cwl-ica copy-workflow-submission-template`
-
-**Options:**
-
-* workflow-path
-  * Path to workflow.cwl
-* projects
-  * Restricts to projects run 
-
-**Usage:**
-
-```
-cwl-ica list-workflow-runs \
-  --workflow-path /path/to/workflow.cwl \
-  --project (optional)
-```
-
-
-## copy-tool-submission-template
+### copy-tool-submission-template :construction:
 
 Copy the tool submission template for a tool run
 
@@ -674,7 +884,7 @@ cwl-ica copy-tool-submission-template \
 ```
 
 
-## copy-workflow-submission-template 
+### copy-workflow-submission-template :construction:
 
 Copy the workflow submission template for a workflow run
 
@@ -700,7 +910,7 @@ cwl-ica copy-workflow-submission-template \
 ```
 
 
-## GitHub Actions
+### GitHub Actions :construction:
 
 There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the main branch.  
 

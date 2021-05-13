@@ -3,17 +3,23 @@
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Initialise a project](#initialise-a-project)
+  - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
 - [Building your first tool](#building-your-first-tool)
 - [Registering your tool](#registering-your-tool)
 - [Building your first workflow](#building-your-first-workflow)
 - [Registering your workflow](#registering-your-workflow)
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
-- [Show others how to run your workflow / tool](#show-others-how-to-run-your-workflow--tool)
-- [Optimising your workflow](#optimising-your-workflow)
-- [Running a workflow](#running-a-workflow)
+- [Show others how to run your workflow / tool :construction:](#show-others-how-to-run-your-workflow--tool-construction)
+- [Optimising your workflow :construction:](#optimising-your-workflow-construction)
+- [Running a workflow :construction:](#running-a-workflow-construction)
 
 ## Installation
+
+> This software is designed to be installed on your local workstation. 
+> ICA tokens are stored in user-level read-only files in the conda env. 
+> Collaborative work should be done through version controlling over a remote repository such as GitHub, 
+> rather than users editing the same local clone of this repository through a shared file system
 
 Install the latest release by heading to the [releases page][releases]
 and downloading the latest installation script.  
@@ -42,7 +48,7 @@ conda activate cwl-ica
 
 You will need to also clone this repo to your computer:  
 
-If you are a member of the UMCCR domain or have forked this repo s.t you own it, use the following command:  
+If you are a member of the UMCCR GitHub organisation use the following command:  
 
 ```bash
 # subout the umccr repository for your own in the case of forking
@@ -53,7 +59,7 @@ You will now need to run the configuration command so that your conda environmen
 
 ```bash
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
-cwl-ica configure \
+cwl-ica configure-repo \
   --repo-path /path/to/local-repository-clone \
   --username "Your name" \
   --useremail "Your@email"
@@ -67,6 +73,12 @@ You will need to reactivate your environment in order to complete the configurat
 conda deactivate
 conda activate cwl-ica
 ```
+
+Then run the `cwl-ica configure-tenant` command to create a mapping of tenant names and tenant ids. 
+You can then define projects to be in given tenants through the 
+`--tenant-name` option in `cwl-ica project-init`.
+
+While only useful if your ICA organisation spans over multiple tenants, this will future proof your workflows.
 
 ## Initialise a project
 
@@ -82,19 +94,43 @@ If you would like to add a project run the following command:
 cwl-ica project-init \
   --project-id "xxxx-yyyy..." \
   --project-name "my-registered-project" \
-  --access-token "<project-access-token>"
+  --access-token "<project-access-token>" \
+  --tenant-name "<name-of-tenant>"
 ```
 
 To determine the project id, and project name you will need to run 
 `ica projects list`.  
 
-To obtain the access token, you will need to log in to ICA and then running the following command:
+### Setting the api-key access script
 
-```bash
-ica tokens create --api-key="<your api key>" --project-name "your-project-name"
+We take inspiration from the [GIT_SSH](https://git-scm.com/book/en/v2/Git-Internals-Environment-Variables) environment 
+variable with our own `CWL_ICA_API_KEY_SH` variable. This variable should point to an executable file (like a bash script) 
+that uses an environment variable `${PROJECT_API_KEY_PATH}` that is set to the project's `project_api_key_name` attribute.  
+
+Confusing? Let's go through an example.
+
+I set my `CWL_ICA_API_KEY_SH` variable to a file under `${CONDA_PREFIX}/etc/get_api_key.sh` 
+(a bash script with executable permissions) with the following contents.  
+
+```shell
+#!/usr/bin/env bash
+gpg \
+  --decrypt \
+  --passphrase-file "${HOME}/.gpg/umccr.txt" \
+  "${HOME}/.password-store/ica/api-keys/${PROJECT_API_KEY_PATH}.gpg"
 ```
 
-This will place a long-lasting token in `${CONDA_PREFIX}/etc/conda/activate.d` directory under `<project_name>_access_token.sh`.  
+This allows me to use the `pass` binary to store/manage my api-keys for each project - note `pass` and python's `subprocess`
+don't work very well together which is why this script is not simply `pass /ica/api-keys/${PROJECT_API_KEY_PATH}`. 
+When any `cwl-ica` subcommand now tries to access my api-key, I must first enter my gpg password,  the token
+is then stored under `${CONDA_PREFIX}/etc/ica/tokens`.  If the token expires, this script is called again to refresh that
+token.  
+
+This method has the following benefits:
+
+1. Api-keys last indefinitely, tokens do not (and should not).  This way, one doesn't have to manually update tokens, or worry about if a token has expired.  
+2. The security level is up to the user.  One could just have a file called `api-key.txt` where this script above simply spits out the contents of the file, 
+   or they could set up a TFA AWS SSM login system for a given API key.
 
 ## Initialising a category
 
@@ -140,8 +176,9 @@ Now you've validated your tool, it's time to "register" it.  This will:
 3. Keep the tool up-to-date on ICA.    
 4. Create a user-friendly markdown document when pushed to the main branch.  
 
-You can register your tool with `cwl-ica tool-init`.  If you have an existing tool on ICA, 
-you may connect it to this tool with `cwl-ica tool-add`.  Likewise, if you have an existing tool with a new project, you may connect this tool to your new ICA project with `cwl-ica add-tool-to-project`.  
+You can register your tool with `cwl-ica tool-init`.  
+If you decide later on, that a specific already initialised tool, would be convenient in a given project,
+use the subcommand `add-tool-to-project` to add the tool to the project.  
 
 ## Building your first workflow
 
@@ -159,8 +196,7 @@ Once you've successfully run `cwl-ica workflow-validate`, it's time to register 
 Like a tool registry, registering your workflow will also keep it in sync on ICA, 
 and create a user-friendly markdown document on the workflow when pushed to the main branch.  
 
-You can register your tool with `cwl-ica workflow-init`.  If you have an existing workflow on ICA, 
-you may connect it to this workflow with `cwl-ica workflow-add`. 
+You can register your tool with `cwl-ica workflow-init`.   
 Likewise, if you have an existing workflow with a new project, you may connect this workflow 
 to your new ICA project with `cwl-ica add-workflow-to-project`.  
 
@@ -177,7 +213,7 @@ a new version suffix based on the git commit of the merge.
 Since all pushes to the main branch are required to be a pull-request, it is recommended the workflow 
 has been first been fully tested in a non-production project.  
 
-## Show others how to run your workflow / tool
+## Show others how to run your workflow / tool :construction:
 
 Registering a run instance of your workflow / tool will guide others how your workflow should be set up to run.  
 For tools, this means a plot showing the cpu and mem usage over time along with the duration of the tool length.  
@@ -187,7 +223,7 @@ To register a run instance use either:
 
 `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id`.  
 
-## Optimising your workflow
+## Optimising your workflow :construction:
 
 One can use the `overrides` setting to optimise the cpu and mem usage 
 (or even change the docker container used by a step in a workflow or tool).  
@@ -196,7 +232,7 @@ In order to view the step ids of a workflow, run `cwl-ica get-workflow-step-ids`
 
 Use these in the `overrides` settings to adjust the engine parameters for this step of a workflow.  
 
-## Running a workflow
+## Running a workflow :construction:
 
 There are two recommended ways of running your workflow.  
 
