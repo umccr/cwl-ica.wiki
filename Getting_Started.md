@@ -164,7 +164,7 @@ Fill out the rest of the tool and then validate it. You should also test the too
 `cwl-ica tool-validate` can be the most laborious part of the process but for good reason. 
 No one else will use your tool if it's not documented properly.  
 
-Check out [contributions][contributions.md] or our [examples][examples] section 
+Check out [contributions][contributions] or our [examples][examples] :construction: section 
 for more help on mastering your first cwl tool.  
 
 ## Registering your tool
@@ -236,8 +236,8 @@ Use these in the `overrides` settings to adjust the engine parameters for this s
 
 There are two recommended ways of running your workflow.  
 
-If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue]. 
-Which should have all of the documentation that you need. 
+If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue] :construction:, 
+which should have all of the documentation that you need. 
 
 1. Through postman
 
@@ -256,3 +256,5 @@ Which should have all of the documentation that you need.
    
 [catalogue]: ica-catalogue.md
 [contributions]: Contributions
+[examples]: https://github.com/umccr/cwl-ica/tree/main/tools/
+[releases]: https://github.com/umccr/cwl-ica/releases
