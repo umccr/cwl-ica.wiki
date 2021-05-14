@@ -760,6 +760,44 @@ cwl-ica workflow-sync \
   --projects project[,project2]
 ```
 
+### expression sync
+
+Sync a expression to `expression.yaml` in the configuration folder
+The expression should have been created with cwl-ica create-expression-from-template and then validated with expression-validate.
+The expression must exist in `expression.yaml`.  Please use `cwl-ica expression-init` to add this expression to expression.yaml.
+We will also run a validation on the expression before syncing.
+
+**Options:**  
+
+* expression-path  
+  * The path to the CWL expression to sync
+
+**Usage:**
+
+```
+cwl-ica expression-sync \
+  --expression-path /path/to/expression.cwl \
+```
+
+### schema sync
+
+Sync a expression to `schema.yaml` in the configuration folder
+The schema should have been created with cwl-ica create-schema-from-template and then validated with schema-validate.
+The schema must exist in `schema.yaml`.  Please use `cwl-ica schema-init` to add this schema to schema.yaml.
+We will also run a validation on the schema before syncing.
+
+**Options:**  
+
+* schema-path  
+  * The path to the CWL schema to sync
+
+**Usage:**
+
+```
+cwl-ica schema-sync \
+  --schema-path /path/to/schema.cwl \
+```
+
 ## Add to project commands
 
 ### add tool to project
