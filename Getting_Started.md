@@ -17,12 +17,12 @@
 ## Installation
 
 > This software is designed to be installed on your local workstation. 
-> ICA tokens are stored in user-level read-only files in the conda env. 
-> Collaborative work should be done through version controlling over a remote repository such as GitHub, 
-> rather than users editing the same local clone of this repository through a shared file system
+> ICA tokens are stored in user-level read-only files in the conda env.
+> However, the repository path could be in a shared path without comprising any user's credentials.
+> In general, collaborative work should be done through version controlling over a remote repository such as GitHub.
 
 Install the latest release by heading to the [releases page][releases]
-and downloading the latest installation script.  
+and downloading the latest zip file.
 
 You will need the following prerequisites:
 
@@ -30,10 +30,14 @@ You will need the following prerequisites:
 * jq
 * yq (optional, but will need to be v4)
 
-After downloading the installation script run: 
 
 ```bash
-bash install-cwl-ica-latest.sh
+# Unzip the zip file
+unzip "release-${version}.zip"
+# Change into the extracted directory
+cd "release-${version}.zip"
+# Run the installation script, press '1' when prompted to update / create the conda environment
+bash install.sh
 ```
 
 The installation script will then create a conda environment called cwl-ica.  
@@ -46,7 +50,7 @@ conda activate cwl-ica
 
 ## Configuration
 
-You will need to also clone this repo to your computer:  
+You will need to **also** clone this repo to your computer:  
 
 If you are a member of the UMCCR GitHub organisation use the following command:  
 
@@ -60,9 +64,7 @@ You will now need to run the configuration command so that your conda environmen
 ```bash
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
 cwl-ica configure-repo \
-  --repo-path /path/to/local-repository-clone \
-  --username "Your name" \
-  --useremail "Your@email"
+  --repo-path /path/to/local-repository-clone
 ```
 
 Great job! You've now configured your project.  
@@ -74,11 +76,25 @@ conda deactivate
 conda activate cwl-ica
 ```
 
+## Add your username
+
+Add your username to `user.yaml`. This will ensure that you're acknowledged for CWL files you create / maintain.  
+It also makes it much easier for future users to know who to contact when they need clarification on a CWL workflow / tool.  
+
+```bash
+cwl-ica configure-user \
+  --username "Firstname Lastname" \
+  --email "Firstname.Lastname@umccr.org" 
+```
+
 Then run the `cwl-ica configure-tenant` command to create a mapping of tenant names and tenant ids. 
 You can then define projects to be in given tenants through the 
 `--tenant-name` option in `cwl-ica project-init`.
 
-While only useful if your ICA organisation spans over multiple tenants, this will future proof your workflows.
+While this only seems useful if your ICA organisation spans over multiple tenants, this will future proof your workflows.  
+For now, `cwl-ica configure-tenant` is a mandatory step before you initialise a project.  
+
+You can see all registered tenants through `cwl-ica list-tenants`.  
 
 ## Initialise a project
 
@@ -107,7 +123,7 @@ We take inspiration from the [GIT_SSH](https://git-scm.com/book/en/v2/Git-Intern
 variable with our own `CWL_ICA_API_KEY_SH` variable. This variable should point to an executable file (like a bash script) 
 that uses an environment variable `${PROJECT_API_KEY_PATH}` that is set to the project's `project_api_key_name` attribute.  
 
-Confusing? Let's go through an example.
+Confusing?? Let's go through an example.
 
 I set my `CWL_ICA_API_KEY_SH` variable to a file under `${CONDA_PREFIX}/etc/get_api_key.sh` 
 (a bash script with executable permissions) with the following contents.  
@@ -120,17 +136,17 @@ gpg \
   "${HOME}/.password-store/ica/api-keys/${PROJECT_API_KEY_PATH}.gpg"
 ```
 
-This allows me to use the `pass` binary to store/manage my api-keys for each project - note `pass` and python's `subprocess`
-don't work very well together which is why this script is not simply `pass /ica/api-keys/${PROJECT_API_KEY_PATH}`. 
+This allows me to use the `pass` binary to store/manage my api-keys for each project - note: *`pass` and python's `subprocess`
+module don't work very well together which is why this script is not simply `pass /ica/api-keys/${PROJECT_API_KEY_PATH}`.* 
 When any `cwl-ica` subcommand now tries to access my api-key, I must first enter my gpg password,  the token
 is then stored under `${CONDA_PREFIX}/etc/ica/tokens`.  If the token expires, this script is called again to refresh that
 token.  
 
 This method has the following benefits:
 
-1. Api-keys last indefinitely, tokens do not (and should not).  This way, one doesn't have to manually update tokens, or worry about if a token has expired.  
+1. API keys last indefinitely but tokens do not (and should not).  This way, one doesn't have to manually update tokens, or worry about if a token has expired.  
 2. The security level is up to the user.  One could just have a file called `api-key.txt` where this script above simply spits out the contents of the file, 
-   or they could set up a TFA AWS SSM login system for a given API key.
+   or they could set up a FIDO-TFA AWS KMS login system for a given API key.
 
 ## Initialising a category
 
