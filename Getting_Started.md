@@ -2,6 +2,8 @@
 
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Add your username](#add-your-username)
+- [Configure a tenant](#configure-a-tenant)
 - [Initialise a project](#initialise-a-project)
   - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
@@ -31,7 +33,7 @@ You will need the following prerequisites:
 * yq (optional, but will need to be v4)
 
 
-```bash
+```shell
 # Unzip the zip file
 unzip "release-${version}.zip"
 # Change into the extracted directory
@@ -54,14 +56,14 @@ You will need to **also** clone this repo to your computer:
 
 If you are a member of the UMCCR GitHub organisation use the following command:  
 
-```bash
+```shell
 # subout the umccr repository for your own in the case of forking
 git clone git@github.com:umccr/cwl-ica.git
 ```
 
 You will now need to run the configuration command so that your conda environment knows where your local clone is:
 
-```bash
+```shell
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
 cwl-ica configure-repo \
   --repo-path /path/to/local-repository-clone
@@ -71,7 +73,8 @@ Great job! You've now configured your project.
 
 You will need to reactivate your environment in order to complete the configuration with: 
 
-```bash
+```shell
+# Reactivate your environment with the following two commands
 conda deactivate
 conda activate cwl-ica
 ```
@@ -81,10 +84,18 @@ conda activate cwl-ica
 Add your username to `user.yaml`. This will ensure that you're acknowledged for CWL files you create / maintain.  
 It also makes it much easier for future users to know who to contact when they need clarification on a CWL workflow / tool.  
 
-```bash
+```shell
 cwl-ica configure-user \
   --username "Firstname Lastname" \
   --email "Firstname.Lastname@umccr.org" 
+```
+
+## Configure a tenant
+
+First check out the list of registered tenants in the repo with:
+
+```shell
+cwl-ica list-tenants
 ```
 
 Then run the `cwl-ica configure-tenant` command to create a mapping of tenant names and tenant ids. 
@@ -100,13 +111,13 @@ You can see all registered tenants through `cwl-ica list-tenants`.
 
 First check out the list of registered projects in the repo with:
 
-```bash
-yq eval '. | keys' "${CWL_ICA_REPO_PATH}/config/projects.yaml"
+```shell
+cwl-ica list-projects
 ```
 
 If you would like to add a project run the following command:
 
-```bash
+```shell
 cwl-ica project-init \
   --project-id "xxxx-yyyy..." \
   --project-name "my-registered-project" \
@@ -155,7 +166,15 @@ You may assign a workflow to multiple categories.
 A category does NOT have to be registered before registering your tool or workflow.  
 Categories are registered on ICA, but a given category may span multiple projects.  
 
-```bash
+Like tenants and projects, you can see existing categories with:
+
+```shell
+cwl-ica list-categories
+```
+
+To create your own, run: 
+
+```shell
 cwl-ica category-init \
   --category-name "name of category" \
   --category-description "optional, can instead use a large text field instead"
