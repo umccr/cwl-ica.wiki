@@ -61,7 +61,7 @@ If you are a member of the UMCCR GitHub organisation use the following command:
 git clone git@github.com:umccr/cwl-ica.git
 ```
 
-You will now need to run the configuration command so that your conda environment knows where your local clone is:
+You will now need to run the configuration command so that your conda environment knows where your local clone of `cwl-ica` repo is:
 
 ```shell
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
@@ -80,6 +80,13 @@ conda activate cwl-ica
 ```
 
 ## Add your username
+
+This is currently a work in progress, hence the code has beeen release as `beta`. Before configuring yourself as a user,
+switch to `beta-release` branch of the `cwl-ica` repository.
+
+```shell
+git checkout beta-release
+```
 
 Add your username to `user.yaml`. This will ensure that you're acknowledged for CWL files you create / maintain.  
 It also makes it much easier for future users to know who to contact when they need clarification on a CWL workflow / tool.  
@@ -176,8 +183,8 @@ To create your own, run:
 
 ```shell
 cwl-ica category-init \
-  --category-name "name of category" \
-  --category-description "optional, can instead use a large text field instead"
+  --name "name of category" \
+  --description "optional, can instead use a large text field instead"
 ```
 
 ## Building your first tool
