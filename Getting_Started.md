@@ -7,6 +7,7 @@
 - [Initialise a project](#initialise-a-project)
   - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
+- [Sepcifying default user](#Sepcifying-default-user)
 - [Building your first tool](#building-your-first-tool)
 - [Registering your tool](#registering-your-tool)
 - [Building your first workflow](#building-your-first-workflow)
@@ -186,6 +187,13 @@ cwl-ica category-init \
   --name "name of category" \
   --description "optional, can instead use a large text field instead"
 ```
+
+## Sepcifying default user
+
+`CWL_ICA_DEFAULT_USER` is an environment variable set in the conda env. So if you run `cwl-ica set-default-user --username "Your Name"`
+it will set that variable to you. Then every expression/tool/workflow you create will have your name on it. 
+Like the `configure-repo` command, you'll need to activate / deactivate your environment for it to take effect. Alternatively, 
+the default user can also be set using `--username=<username>` parameter of `cwl-ica` commands.
 
 ## Building your first tool
 
