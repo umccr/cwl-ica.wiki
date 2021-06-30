@@ -7,6 +7,7 @@
 - [Initialise a project](#initialise-a-project)
   - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
+- [Sepcifying default user](#Sepcifying-default-user)
 - [Building your first tool](#building-your-first-tool)
 - [Registering your tool](#registering-your-tool)
 - [Building your first workflow](#building-your-first-workflow)
@@ -61,7 +62,7 @@ If you are a member of the UMCCR GitHub organisation use the following command:
 git clone git@github.com:umccr/cwl-ica.git
 ```
 
-You will now need to run the configuration command so that your conda environment knows where your local clone is:
+You will now need to run the configuration command so that your conda environment knows where your local clone of `cwl-ica` repo is:
 
 ```shell
 # Ensure your cwl-ica conda env has first been activated with "conda activate cwl-ica"
@@ -80,6 +81,13 @@ conda activate cwl-ica
 ```
 
 ## Add your username
+
+This is currently a work in progress, hence the code has beeen release as `beta`. Before configuring yourself as a user,
+switch to `beta-release` branch of the `cwl-ica` repository.
+
+```shell
+git checkout beta-release
+```
 
 Add your username to `user.yaml`. This will ensure that you're acknowledged for CWL files you create / maintain.  
 It also makes it much easier for future users to know who to contact when they need clarification on a CWL workflow / tool.  
@@ -176,9 +184,16 @@ To create your own, run:
 
 ```shell
 cwl-ica category-init \
-  --category-name "name of category" \
-  --category-description "optional, can instead use a large text field instead"
+  --name "name of category" \
+  --description "optional, can instead use a large text field instead"
 ```
+
+## Sepcifying default user
+
+`CWL_ICA_DEFAULT_USER` is an environment variable set in the conda env. So if you run `cwl-ica set-default-user --username "Your Name"`
+it will set that variable to you. Then every expression/tool/workflow you create will have your name on it. 
+Like the `configure-repo` command, you'll need to activate / deactivate your environment for it to take effect. Alternatively, 
+the default user can also be set using `--username=<username>` parameter of `cwl-ica` commands.
 
 ## Building your first tool
 
