@@ -34,9 +34,12 @@
 - [Sync commands](#sync-commands)
   - [tool sync](#tool-sync)
   - [workflow sync](#workflow-sync)
+  - [expression sync](#expression-sync)
+  - [schema sync](#schema-sync)
 - [Add to project commands](#add-to-project-commands)
   - [add tool to project](#add-tool-to-project)
   - [add workflow to project](#add-workflow-to-project)
+  - [Add linked project](#add-linked-project)
   - [register tool run instance id :construction:](#register-tool-run-instance-id-construction)
   - [register workflow run instance id :construction:](#register-workflow-run-instance-id-construction)
   - [get workflow step ids :construction:](#get-workflow-step-ids-construction)
@@ -847,6 +850,20 @@ cwl-ica add-workflow-to-project \
   --project project
 ```
 
+### Add linked project
+
+Add a linked project to an existing project in project.yaml.  
+This will update the acl attribute of all existing workflows and workflow versions to include
+the linked project.  
+
+Subsequent workflows and workflow versions will be added to the linked project
+
+**Options:**
+
+* src-project
+  * The name of the project in project.yaml
+* target-project
+  * The project ID of the linked project
 
 ### register tool run instance id :construction:
 

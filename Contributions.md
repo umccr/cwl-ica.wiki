@@ -119,7 +119,7 @@ Personally I prefer key format. Indentation improves readability
     
     > -x may be used for debugging a workflow. Check out more set built-in options [here][set_built_ins]
 * Format attribute should NOT be used as it lacks portability between workflows and requires specification on input.  
-  A potential consideration for future.  
+  * However open to suggestions and a potential consideration for the future.
 
 
 ## Workflow specific standards

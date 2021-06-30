@@ -3,3 +3,5 @@
 - [Commands](Commands)
 - [Best Practises](Best_Practises)
 - [Configure](Configure)
+- Developer
+  - [GitHub Actions](GitHub_Actions)
