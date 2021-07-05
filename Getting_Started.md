@@ -7,12 +7,12 @@
 - [Initialise a project](#initialise-a-project)
   - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
-- [Sepcifying default user](#Sepcifying-default-user)
 - [Building your first tool](#building-your-first-tool)
 - [Registering your tool](#registering-your-tool)
 - [Building your first workflow](#building-your-first-workflow)
 - [Registering your workflow](#registering-your-workflow)
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
+- [Committing files to the repo](#committing-files-to-the-repo)
 - [Show others how to run your workflow / tool :construction:](#show-others-how-to-run-your-workflow--tool-construction)
 - [Optimising your workflow :construction:](#optimising-your-workflow-construction)
 - [Running a workflow :construction:](#running-a-workflow-construction)
@@ -55,11 +55,34 @@ conda activate cwl-ica
 
 You will need to **also** clone this repo to your computer:  
 
-If you are a member of the UMCCR GitHub organisation use the following command:  
+If you are a member of the UMCCR GitHub organisation use one of the following options:  
 
+1. Cloning the entire repo (simple)
 ```shell
 # subout the umccr repository for your own in the case of forking
-git clone git@github.com:umccr/cwl-ica.git
+git clone -b beta-release git@github.com:umccr/cwl-ica.git
+```
+
+2. Using a sparse checkout (recommended)
+> Requires Git 2.25 or higher
+
+A sparse checkout means that only the directories of interest are cloned.  
+No source files or GH Actions files are cloned.
+```shell
+git clone \
+  --no-checkout \
+  -b beta-release \
+  git@github.com:umccr/cwl-ica.git 
+( 
+  cd cwl-ica
+  git sparse-checkout init --cone
+  git sparse-checkout set \
+    config/ \
+    schemas/ \
+    expressions/ \
+    tools/ \
+    workflows/
+)
 ```
 
 You will now need to run the configuration command so that your conda environment knows where your local clone of `cwl-ica` repo is:
@@ -82,20 +105,16 @@ conda activate cwl-ica
 
 ## Add your username
 
-This is currently a work in progress, hence the code has beeen release as `beta`. Before configuring yourself as a user,
-switch to `beta-release` branch of the `cwl-ica` repository.
-
-```shell
-git checkout beta-release
-```
-
 Add your username to `user.yaml`. This will ensure that you're acknowledged for CWL files you create / maintain.  
 It also makes it much easier for future users to know who to contact when they need clarification on a CWL workflow / tool.  
+
+Add the `--set-as-default` to save adding the `--username` parameter later on when [building your first tool](#building-your-first-tool). You will need to deactivate then reactivate your conda environment for this to take effect. 
 
 ```shell
 cwl-ica configure-user \
   --username "Firstname Lastname" \
-  --email "Firstname.Lastname@umccr.org" 
+  --email "Firstname.Lastname@umccr.org" \
+  --set-as-default
 ```
 
 ## Configure a tenant
@@ -164,8 +183,7 @@ token.
 This method has the following benefits:
 
 1. API keys last indefinitely but tokens do not (and should not).  This way, one doesn't have to manually update tokens, or worry about if a token has expired.  
-2. The security level is up to the user.  One could just have a file called `api-key.txt` where this script above simply spits out the contents of the file, 
-   or they could set up a FIDO-TFA AWS KMS login system for a given API key.
+2. The security level is up to the user.  One could just have a file called `api-key.txt` where this script above simply prints the contents of the file that being the api-key, or they could set up multi-factor authentication when trying to access the api-key .
 
 ## Initialising a category
 
@@ -187,13 +205,6 @@ cwl-ica category-init \
   --name "name of category" \
   --description "optional, can instead use a large text field instead"
 ```
-
-## Sepcifying default user
-
-`CWL_ICA_DEFAULT_USER` is an environment variable set in the conda env. So if you run `cwl-ica set-default-user --username "Your Name"`
-it will set that variable to you. Then every expression/tool/workflow you create will have your name on it. 
-Like the `configure-repo` command, you'll need to activate / deactivate your environment for it to take effect. Alternatively, 
-the default user can also be set using `--username=<username>` parameter of `cwl-ica` commands.
 
 ## Building your first tool
 
@@ -262,6 +273,31 @@ a new version suffix based on the git commit of the merge.
 
 Since all pushes to the main branch are required to be a pull-request, it is recommended the workflow 
 has been first been fully tested in a non-production project.  
+
+## Committing files to the repo
+
+Yamls are precious creatures, make sure that you don't upload an invalid yaml under `config/` to the git repo.  
+One of the best ways to make sure you avoid this is by running a 'pre-commit' git hook.  
+
+You can place the following lines under `${CWL_ICA_REPO_PATH}/.git/hooks/pre-commit`,
+now when you run 'git commit', your config files will now be automatically validated before each commit. 
+
+```bash
+#!/usr/bin/env bash
+
+: '
+Ensure that the configuration files are legit before committing
+'
+
+# Fail on non-zero exit code
+set -euo pipefail
+
+# Run validate yamls subcommand
+conda run \
+  --name 'cwl-ica' \
+  "cwl-ica validate-config-yamls"
+```
+
 
 ## Show others how to run your workflow / tool :construction:
 
