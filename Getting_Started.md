@@ -299,7 +299,7 @@ set -euo pipefail
 # Run validate yamls subcommand
 conda run \
   --name 'cwl-ica' \
-  "cwl-ica validate-config-yamls"
+  cwl-ica validate-config-yamls
 ```
 
 
