@@ -16,6 +16,10 @@
 - [Show others how to run your workflow / tool :construction:](#show-others-how-to-run-your-workflow--tool-construction)
 - [Optimising your workflow :construction:](#optimising-your-workflow-construction)
 - [Running a workflow :construction:](#running-a-workflow-construction)
+- [Updating configuration files](#updating-configuration-files)
+  - [Adding a workflow or tool to a project](#adding-a-workflow-or-tool-to-a-project)
+  - [Adding a category to a tool or workflow](#adding-a-category-to-a-tool-or-workflow)
+- [Acknowledging a contributor / maintainer of a tool or workflow](#acknowledging-a-contributor--maintainer-of-a-tool-or-workflow)
 
 ## Installation
 
@@ -339,8 +343,33 @@ which should have all of the documentation that you need.
    to set up template to submit from.  
    Then edit the submission json and run via the following command.  
    This can then be launched via the `ica workflows versions launch <workflow-id> <workflow-version> input.json`
-   
+
+## Updating configuration files
+
+It's not always to get everything right the first time, although the sync commands above can mean you can always correct the logic of your tools or workflows, what about when you want to add a category to a tool, or add a workflow to a project that perhaps you forgot to do in the `init` stage?
+
+Fortunately, there are a few commands that can help you out there.
+
+### Adding a workflow or tool to a project
+
+`cwl-ica add-tool-to-project` allows you to add a tool to a project. It will get its own ICA workflow ID and ICA workflow version and update `project.yaml` with the new entry for that project.
+
+`cwl-ica add-workflow-to-project` is also available which will do exactly the same thing, except for workflows.
+
+### Adding a category to a tool or workflow
+To add a category to a tool try `cwl-ica add-category-to-tool`? This will update the ICA workflow ID and append the category to that tool in `tool.yaml` 
+
+`cwl-ica add-category-to-tool` will do the same thing for workflows.  
+
+## Acknowledging a contributor / maintainer of a tool or workflow
+
+Tasks switch hands from time to time, how does one update a tool to show the contacts of the existing maintainer without deleting the current user from the tool.  
+
+You can use `cwl-ica add-maintainer-to-tool` to add a maintainer attribute to a tool, `cwl-ica add-maintainer-to-workflow` also exists for adding maintainers to a workflow.
+
+
 [catalogue]: ica-catalogue.md
 [contributions]: Contributions
 [examples]: https://github.com/umccr/cwl-ica/tree/main/tools/
 [releases]: https://github.com/umccr/cwl-ica/releases
+
