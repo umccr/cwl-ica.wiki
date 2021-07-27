@@ -1,3 +1,5 @@
+> References to `tenant.yaml`, `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
+
 # Commands <!-- omit in toc -->
 
 - [Configuration commands](#configuration-commands)
@@ -40,12 +42,6 @@
   - [add tool to project](#add-tool-to-project)
   - [add workflow to project](#add-workflow-to-project)
   - [Add linked project](#add-linked-project)
-  - [register tool run instance id :construction:](#register-tool-run-instance-id-construction)
-  - [register workflow run instance id :construction:](#register-workflow-run-instance-id-construction)
-  - [get workflow step ids :construction:](#get-workflow-step-ids-construction)
-  - [copy-tool-submission-template :construction:](#copy-tool-submission-template-construction)
-  - [copy-workflow-submission-template :construction:](#copy-workflow-submission-template-construction)
-  - [GitHub Actions :construction:](#github-actions-construction)
 - [Add to category commands](#add-to-category-commands)
   - [Add category to tool](#add-category-to-tool)
   - [Add category to workflow](#add-category-to-workflow)
@@ -53,9 +49,13 @@
   - [add maintainer to expression](#add-maintainer-to-expression)
   - [add maintainer to tool](#add-maintainer-to-tool)
   - [add maintainer to workflow](#add-maintainer-to-workflow)
-
-> References to `tenant.yaml`, `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
-
+- [Coming soon :construction:](#coming-soon-construction)
+  - [register tool run instance id](#register-tool-run-instance-id)
+  - [register workflow run instance id](#register-workflow-run-instance-id)
+  - [get workflow step ids](#get-workflow-step-ids)
+  - [copy-tool-submission-template](#copy-tool-submission-template)
+  - [copy-workflow-submission-template](#copy-workflow-submission-template)
+  - [GitHub Actions](#github-actions)
 
 ## Configuration commands
 
@@ -872,129 +872,6 @@ Subsequent workflows and workflow versions will be added to the linked project
 * target-project
   * The project ID of the linked project
 
-### register tool run instance id :construction:
-
-Register a run instance of a tool of the tool cpu / mem usage over time. 
-This writes out a json file under `runs/tools/tool-path.<wfr.id>.json`
-This can provide a user with estimated run time metrics and suggest overrides as required.  
-
-**Options:**
-
-* tool-run-instance-id
-  * The run instance id (must start with 'wfr.')
-* project
-  * The project the run was launched on.  
-
-**Usage:**
-
-```
-cwl-ica register-tool-run-instance-id \
-  --tool-run-instance-id wfr... \
-  --project project
-```
-
-
-### register workflow run instance id :construction:
-
-Register a run instance of a workflow, collates the cpu / mem usage over time of each task run as well as a stacked area chart of the total resources used. As such can provide user with estimated run time metrics.  
-This writes out a json file under `runs/workflows/workflow-path.<wfr-id>.json`.  
-
-
-### get workflow step ids :construction:
-
-Get the ids of all steps in a workflow.  
-Prints two - tab delimited column of step id, step label.  
-
-The output ids can be used to set overrides for a cwl workflow.  
-
-**Options:**
-
-* workflow-path  
-  * Path to workflow.cwl
-
-**Usage:**
-
-```
-cwl-ica get-workflow-step-ids \
-  --workflow-path /path/to/workflow.cwl
-```
-
-
-### copy-tool-submission-template :construction:
-
-Copy the tool submission template for a tool run
-
-**Options:**
-
-* tool-path
-  * Path to tool.cwl
-* project
-  * project name 
-* tool-run-instance-id
-  * The run instance id to copy from
-* output-file (optional)
-  * json stdout if not specified
-  
-**Usage:**
-
-```
-cwl-ica copy-tool-submission-template \
-  --tool-path /path/to/tool.cwl \
-  --project project \
-  --tool-run-instance-id wfr... \
-  --output-file input.json
-```
-
-
-### copy-workflow-submission-template :construction:
-
-Copy the workflow submission template for a workflow run
-
-**Options:**
-
-* workflow-path
-  * Path to a workflow.cwl
-* project
-  * project name
-* workflow run instance id
-  * The run instance id to copy from
-* output-file (optional)
-  * json stdout if not specified
-
-**Usage:**
-
-```
-cwl-ica copy-workflow-submission-template \
-  --workflow-path /path/to/workflow.cwl \
-  --project project \
-  --workflow-run-instance-id wfr...
-  --output-file input.json
-```
-
-
-### GitHub Actions :construction:
-
-There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the main branch.  
-
-* **github-actions tools-update**
-  * Updates all tools for all projects (including production projects)
-  * Run on push to *main* branch
-* **github-actions workflows-update**
-  * Updates all workflows for all projects (including production projects)
-  * Run on push to *main* branch
-* **build-catalogue**
-  * Updates the markdown workflows catalogue. 
-  * Run on push to *main* branch
-* **check-pull-request**
-  * Validate each workflow in `workflow.yaml`
-  * Validate each tool in `tool.yaml`
-  * List / comment workflows that have already been updated on ICA
-  * List / comment workflows that are going to be updated for each project via md5sum against md5sum on main branch.  
-  * Run on initialisation of pull request / commits to pull request to *main* branch
-* **postman-generattor**
-  * Generate a postman json from a template that takes in a projects' workflows, workflow versions, and run ids and generates an importable postman json file.  
-  * Run on push to *main* branch
-
 ## Add to category commands
 
 Adds an existing category to an existing tool or workflow.
@@ -1097,3 +974,124 @@ cwl-ica add-maintainer-to-workflow \
   --workflow-path /path/to/workflow.cwl\
   --username="maintainer_name"
 ```
+
+## Coming soon :construction:
+
+### register tool run instance id 
+
+Register a run instance of a tool of the tool cpu / mem usage over time. 
+This writes out a json file under `runs/tools/tool-path.<wfr.id>.json`
+This can provide a user with estimated run time metrics and suggest overrides as required.  
+
+**Options:**
+
+* tool-run-instance-id
+  * The run instance id (must start with 'wfr.')
+* project
+  * The project the run was launched on.  
+
+**Usage:**
+
+```
+cwl-ica register-tool-run-instance-id \
+  --tool-run-instance-id wfr... \
+  --project project
+```
+
+### register workflow run instance id 
+
+Register a run instance of a workflow, collates the cpu / mem usage over time of each task run as well as a stacked area chart of the total resources used. As such can provide user with estimated run time metrics.  
+This writes out a json file under `runs/workflows/workflow-path.<wfr-id>.json`.  
+
+
+### get workflow step ids 
+
+Get the ids of all steps in a workflow.  
+Prints two - tab delimited column of step id, step label.  
+
+The output ids can be used to set overrides for a cwl workflow.  
+
+**Options:**
+
+* workflow-path  
+  * Path to workflow.cwl
+
+**Usage:**
+
+```
+cwl-ica get-workflow-step-ids \
+  --workflow-path /path/to/workflow.cwl
+```
+
+### copy-tool-submission-template
+
+Copy the tool submission template for a tool run
+
+**Options:**
+
+* tool-path
+  * Path to tool.cwl
+* project
+  * project name 
+* tool-run-instance-id
+  * The run instance id to copy from
+* output-file (optional)
+  * json stdout if not specified
+  
+**Usage:**
+
+```
+cwl-ica copy-tool-submission-template \
+  --tool-path /path/to/tool.cwl \
+  --project project \
+  --tool-run-instance-id wfr... \
+  --output-file input.json
+```
+
+### copy-workflow-submission-template
+
+Copy the workflow submission template for a workflow run
+
+**Options:**
+
+* workflow-path
+  * Path to a workflow.cwl
+* project
+  * project name
+* workflow run instance id
+  * The run instance id to copy from
+* output-file (optional)
+  * json stdout if not specified
+
+**Usage:**
+
+```
+cwl-ica copy-workflow-submission-template \
+  --workflow-path /path/to/workflow.cwl \
+  --project project \
+  --workflow-run-instance-id wfr...
+  --output-file input.json
+```
+
+### GitHub Actions
+
+There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the main branch.  
+
+* **github-actions tools-update**
+  * Updates all tools for all projects (including production projects)
+  * Run on push to *main* branch
+* **github-actions workflows-update**
+  * Updates all workflows for all projects (including production projects)
+  * Run on push to *main* branch
+* **build-catalogue**
+  * Updates the markdown workflows catalogue. 
+  * Run on push to *main* branch
+* **check-pull-request**
+  * Validate each workflow in `workflow.yaml`
+  * Validate each tool in `tool.yaml`
+  * List / comment workflows that have already been updated on ICA
+  * List / comment workflows that are going to be updated for each project via md5sum against md5sum on main branch.  
+  * Run on initialisation of pull request / commits to pull request to *main* branch
+* **postman-generattor**
+  * Generate a postman json from a template that takes in a projects' workflows, workflow versions, and run ids and generates an importable postman json file.  
+  * Run on push to *main* branch
