@@ -49,9 +49,10 @@
   - [add maintainer to expression](#add-maintainer-to-expression)
   - [add maintainer to tool](#add-maintainer-to-tool)
   - [add maintainer to workflow](#add-maintainer-to-workflow)
+- [Register run instance commands](#register-run-instance-commands)
+  - [register tool run instance](#register-tool-run-instance)
+  - [register workflow run instance](#register-workflow-run-instance)
 - [Coming soon :construction:](#coming-soon-construction)
-  - [register tool run instance id](#register-tool-run-instance-id)
-  - [register workflow run instance id](#register-workflow-run-instance-id)
   - [get workflow step ids](#get-workflow-step-ids)
   - [copy-tool-submission-template](#copy-tool-submission-template)
   - [copy-workflow-submission-template](#copy-workflow-submission-template)
@@ -975,20 +976,23 @@ cwl-ica add-maintainer-to-workflow \
   --username="maintainer_name"
 ```
 
-## Coming soon :construction:
+## Register run instance commands
 
-### register tool run instance id 
+### register tool run instance
 
 Register a run instance of a tool of the tool cpu / mem usage over time. 
-This writes out a json file under `runs/tools/tool-path.<wfr.id>.json`
+This adds the run to run.yaml and the appropriate project.  
 This can provide a user with estimated run time metrics and suggest overrides as required.  
 
 **Options:**
 
 * tool-run-instance-id
   * The run instance id (must start with 'wfr.')
-* project
-  * The project the run was launched on.  
+* project-name
+  * The associated project in project.yaml for this workflow run
+* access-token
+  * The access token with WES.RUN.GET scope for this workflow run, this may belong to a different project context to the project-name above if the run was from a linked project.
+  * You may also use the ICA_ACCESS_TOKEN environment variable
 
 **Usage:**
 
@@ -998,10 +1002,31 @@ cwl-ica register-tool-run-instance-id \
   --project project
 ```
 
-### register workflow run instance id 
+### register workflow run instance
 
 Register a run instance of a workflow, collates the cpu / mem usage over time of each task run as well as a stacked area chart of the total resources used. As such can provide user with estimated run time metrics.  
 This writes out a json file under `runs/workflows/workflow-path.<wfr-id>.json`.  
+
+**Options:**
+
+* workflow-run-instance-id
+  * The run instance id (must start with 'wfr.')
+* project-name
+  * The associated project in project.yaml for this workflow run
+* access-token
+  * The access token with WES.RUN.GET scope for this workflow run, this may belong to a different project context to the project-name above if the run was from a linked project.
+  * You may also use the ICA_ACCESS_TOKEN environment variable
+
+**Usage:**
+
+```
+cwl-ica register-workflow-run-instance-id \
+  --workflow-run-instance-id wfr... \
+  --project project
+```
+
+## Coming soon :construction:
+
 
 
 ### get workflow step ids 
@@ -1075,23 +1100,25 @@ cwl-ica copy-workflow-submission-template \
 
 ### GitHub Actions
 
-There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the main branch.  
+There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the *main* branch.  
 
-* **github-actions tools-update**
+* **sync-tools**
   * Updates all tools for all projects (including production projects)
   * Run on push to *main* branch
-* **github-actions workflows-update**
+* **sync-workflows**
   * Updates all workflows for all projects (including production projects)
   * Run on push to *main* branch
-* **build-catalogue**
+* **create-catalogue**
   * Updates the markdown workflows catalogue. 
   * Run on push to *main* branch
-* **check-pull-request**
+
+* **check-pull-request** :construction:
   * Validate each workflow in `workflow.yaml`
   * Validate each tool in `tool.yaml`
   * List / comment workflows that have already been updated on ICA
   * List / comment workflows that are going to be updated for each project via md5sum against md5sum on main branch.  
   * Run on initialisation of pull request / commits to pull request to *main* branch
-* **postman-generattor**
+
+* **postman-generator** :construction:
   * Generate a postman json from a template that takes in a projects' workflows, workflow versions, and run ids and generates an importable postman json file.  
   * Run on push to *main* branch
