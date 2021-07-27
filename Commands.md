@@ -46,6 +46,13 @@
   - [copy-tool-submission-template :construction:](#copy-tool-submission-template-construction)
   - [copy-workflow-submission-template :construction:](#copy-workflow-submission-template-construction)
   - [GitHub Actions :construction:](#github-actions-construction)
+- [Add to category commands](#add-to-category-commands)
+  - [Add category to tool](#add-category-to-tool)
+  - [Add category to workflow](#add-category-to-workflow)
+- [Add maintainer commands](#add-maintainer-commands)
+  - [add maintainer to expression](#add-maintainer-to-expression)
+  - [add maintainer to tool](#add-maintainer-to-tool)
+  - [add maintainer to workflow](#add-maintainer-to-workflow)
 
 > References to `tenant.yaml`, `project.yaml`, `tool.yaml`, `workflow.yaml`, `expression.yaml` and `schema.yaml` in this document reference to files under `${CWL_ICA_REPO_PATH/config}`
 
@@ -1028,4 +1035,65 @@ cwl-ica add-category-to-tool \
 cwl-ica add-category-to-workflow \
   --workflow-name  existing-workflow\
   --category-name existing-category
+```
+
+## Add maintainer commands
+
+This command can be used to acknowledge a user as a maintainer of following resources
+
+### add maintainer to expression
+
+Acknowledge a user as a maintainer of a CWL expression
+
+**Options**
+
+* --expression-path
+  * Path to an existing expression file
+* --username
+  * Username of a maintainer
+
+**Usage**
+
+```
+cwl-ica add-maintainer-to-expression \
+  --expression-path /path/to/expression.cwl\
+  --username="maintainer_name"
+```
+
+### add maintainer to tool
+
+Acknowledge a user as a maintainer of a CWL tool
+
+**Options**
+
+* --tool-path
+  * Path to an existing tool file
+* --username
+  * Username of a maintainer
+
+**Usage**
+
+```
+cwl-ica add-maintainer-to-tool \
+  --tool-path /path/to/tool.cwl\
+  --username="maintainer_name"
+```
+
+### add maintainer to workflow
+
+Acknowledge a user as a maintainer of a CWL workflow
+
+**Options**
+
+* --workflow-path
+  * Path to an existing workflow file
+* --username
+  * Username of a maintainer
+
+**Usage**
+
+```
+cwl-ica add-maintainer-to-workflow \
+  --workflow-path /path/to/workflow.cwl\
+  --username="maintainer_name"
 ```
