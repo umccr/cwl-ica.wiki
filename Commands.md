@@ -987,3 +987,45 @@ There are five github actions subcommands that do not have to be remembered by t
 * **postman-generattor**
   * Generate a postman json from a template that takes in a projects' workflows, workflow versions, and run ids and generates an importable postman json file.  
   * Run on push to *main* branch
+
+## Add to category commands
+
+Adds an existing category to an existing tool or workflow.
+
+### Add category to tool
+
+ Add an existing category to an existing tool
+
+**Options**
+
+* --tool-name
+  * Name of an exisiting tool
+* --category-name 
+  * Name of existing category
+
+**Usage**
+
+```
+cwl-ica add-category-to-tool \
+  --tool-name  existing-tool\
+  --category-name existing-category
+```
+
+### Add category to workflow
+
+ Add an existing category to an existing worklfow
+
+**Options**
+
+* --workflow-name
+  * Name of an exisiting workflow
+* --category-name 
+  * Name of existing category
+
+**Usage**
+
+```
+cwl-ica add-category-to-workflow \
+  --workflow-name  existing-workflow\
+  --category-name existing-category
+```
