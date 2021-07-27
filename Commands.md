@@ -1043,7 +1043,7 @@ This command can be used to acknowledge a user as a maintainer of following reso
 
 ### add maintainer to expression
 
-Acknowledge a user as a maintainer of a cwl expression
+Acknowledge a user as a maintainer of a CWL expression
 
 **Options**
 
