@@ -13,10 +13,11 @@
 - [Registering your workflow](#registering-your-workflow)
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
 - [Committing files to the repo](#committing-files-to-the-repo)
-- [Show others how to run your workflow / tool :construction:](#show-others-how-to-run-your-workflow--tool-construction)
-- [Optimising your workflow :construction:](#optimising-your-workflow-construction)
-- [Running a workflow :construction:](#running-a-workflow-construction)
+- [Show others how to run your workflow / tool](#show-others-how-to-run-your-workflow--tool)
+- [Running a workflow](#running-a-workflow)
+- [Optimising your workflow](#optimising-your-workflow)
 - [Updating configuration files](#updating-configuration-files)
+  - [Changing the default user](#changing-the-default-user)
   - [Adding a workflow or tool to a project](#adding-a-workflow-or-tool-to-a-project)
   - [Adding a category to a tool or workflow](#adding-a-category-to-a-tool-or-workflow)
 - [Acknowledging a contributor / maintainer of a tool or workflow](#acknowledging-a-contributor--maintainer-of-a-tool-or-workflow)
@@ -303,7 +304,7 @@ conda run \
 ```
 
 
-## Show others how to run your workflow / tool :construction:
+## Show others how to run your workflow / tool
 
 Registering a run instance of your workflow / tool will guide others how your workflow should be set up to run.  
 For tools, this means a plot showing the cpu and mem usage over time along with the duration of the tool length.  
@@ -313,42 +314,52 @@ To register a run instance use either:
 
 `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id`.  
 
-## Optimising your workflow :construction:
+You see the existing list of tools and workflows registered with the following commands:
+`cwl-ica list-tool-runs` or `cwl-ica list-workflow-runs`.
 
-One can use the `overrides` setting to optimise the cpu and mem usage 
-(or even change the docker container used by a step in a workflow or tool).  
-
-In order to view the step ids of a workflow, run `cwl-ica get-workflow-step-ids`.  
-
-Use these in the `overrides` settings to adjust the engine parameters for this step of a workflow.  
-
-## Running a workflow :construction:
+## Running a workflow
 
 There are two recommended ways of running your workflow.  
 
 If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue] :construction:, 
 which should have all of the documentation that you need. 
+ 
+1. Copying a tool / workflow submission template
 
-1. Through postman
+   Use the `copy-workflow-submission-template` command to create a shell script and an input json file of a
+   registered workflow or tool.  
+
+   You may wish to first edit the input json and then run the launch script.
+
+2. Through postman :construction:
 
    On each push to the main branch, the GitHub actions builds a postman-json for each project.  
    This can be imported into postman and allows a user to navigate through all registered workflows and to 
    launch new workflows from the templates of registered runs for each workflow.  
    Once imported, you will need to update ICA_ACCESS_TOKEN in the `variable` in the top directory with a token that
    belongs to the relevant project.   
-  
-2. Copying a tool / workflow submission template
 
-   One may also use the `cwl-ica register-tool-run-instance-id` or `cwl-ica register-workflow-run-instance-id` 
-   to set up template to submit from.  
-   Then edit the submission json and run via the following command.  
-   This can then be launched via the `ica workflows versions launch <workflow-id> <workflow-version> input.json`
+## Optimising your workflow
+
+One can use the `overrides` setting to optimise the cpu and mem usage 
+(or even change the docker container used by a step in a workflow or tool).  
+
+In order to view the step ids of a workflow, run `cwl-ica get-workflow-step-ids`.  
+
+Use these in the `overrides` settings to adjust the engine parameters for this step of a workflow.
+
+More information on setting `overrides` in the `engineParameters` attribute of the launch json can be found [here][overrides_engine_parameters_docs]
 
 ## Updating configuration files
 
 It's not always to get everything right the first time, although the sync commands above can mean you can always correct the logic of your tools or workflows, what about when you want to add a category to a tool, or add a workflow to a project that perhaps you forgot to do in the `init` stage?
 
 Fortunately, there are a few commands that can help you out there.
+
+### Changing the default user
+A fresh installation of conda (or a new computer) may require you to re-set up your default env vars.  
+
+You may use the `set-default-*` subcommands to do so, then reactivate your fresh cwl-ica environment. 
 
 ### Adding a workflow or tool to a project
 

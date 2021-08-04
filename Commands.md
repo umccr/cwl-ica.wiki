@@ -18,6 +18,8 @@
   - [list projects](#list-projects)
   - [list tenants](#list-tenants)
   - [list users](#list-users)
+  - [list tool runs](#list-tool-runs)
+  - [list workflow runs](#list-workflow-runs)
 - [CWL Creation Commands](#cwl-creation-commands)
   - [create tool from template](#create-tool-from-template)
   - [create workflow from template](#create-workflow-from-template)
@@ -52,11 +54,10 @@
 - [Register run instance commands](#register-run-instance-commands)
   - [register tool run instance](#register-tool-run-instance)
   - [register workflow run instance](#register-workflow-run-instance)
-- [Coming soon :construction:](#coming-soon-construction)
   - [get workflow step ids](#get-workflow-step-ids)
   - [copy-tool-submission-template](#copy-tool-submission-template)
   - [copy-workflow-submission-template](#copy-workflow-submission-template)
-  - [GitHub Actions](#github-actions)
+- [GitHub Actions](#github-actions)
 
 ## Configuration commands
 
@@ -321,6 +322,26 @@ List all users in `${CWL_ICA_REPO_PATH}/config/user.yaml`.
 ```
 cwl-ica list-user
 ```
+
+### list tool runs
+
+Get a list of tool runs
+
+List all tool runs in  `${CWL_ICA_REPO_PATH}/config/run.yaml`. 
+
+**Options:**
+* tool-path:
+* project
+
+### list workflow runs
+
+Get a list of workflow runs
+
+List all workflow runs in  `${CWL_ICA_REPO_PATH}/config/run.yaml`. 
+
+**Options:**
+* workflow-path:
+* project
 
 ## CWL Creation Commands
 
@@ -1025,10 +1046,6 @@ cwl-ica register-workflow-run-instance-id \
   --project project
 ```
 
-## Coming soon :construction:
-
-
-
 ### get workflow step ids 
 
 Get the ids of all steps in a workflow.  
@@ -1056,21 +1073,20 @@ Copy the tool submission template for a tool run
 
 * tool-path
   * Path to tool.cwl
-* project
-  * project name 
-* tool-run-instance-id
+* ica-workflow-run-instance-id
   * The run instance id to copy from
-* output-file (optional)
-  * json stdout if not specified
+* prefix (optional)
+  * The prefix of the output files
+    * `<prefix>.template.json`
+    * `<prefix>.launch.sh`
   
 **Usage:**
 
 ```
 cwl-ica copy-tool-submission-template \
   --tool-path /path/to/tool.cwl \
-  --project project \
-  --tool-run-instance-id wfr... \
-  --output-file input.json
+  --ica-workflow-run-instance-id wfr... \
+  --prefix umccr-na12878-germline-run
 ```
 
 ### copy-workflow-submission-template
@@ -1080,25 +1096,24 @@ Copy the workflow submission template for a workflow run
 **Options:**
 
 * workflow-path
-  * Path to a workflow.cwl
-* project
-  * project name
-* workflow run instance id
+  * Path to workflow.cwl
+* ica-workflow-run-instance-id
   * The run instance id to copy from
-* output-file (optional)
-  * json stdout if not specified
-
+* prefix (optional)
+  * The prefix of the output files
+    * `<prefix>.template.json`
+    * `<prefix>.launch.sh`
+  
 **Usage:**
 
 ```
 cwl-ica copy-workflow-submission-template \
   --workflow-path /path/to/workflow.cwl \
-  --project project \
-  --workflow-run-instance-id wfr...
-  --output-file input.json
+  --ica-workflow-run-instance-id wfr... \
+  --prefix umccr-na12878-germline-run
 ```
 
-### GitHub Actions
+## GitHub Actions
 
 There are five github actions subcommands that do not have to be remembered by the user.  These run only on pull requests and pushes to the *main* branch.  
 
