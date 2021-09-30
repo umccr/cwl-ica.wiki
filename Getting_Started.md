@@ -353,6 +353,8 @@ There are two recommended ways of running your workflow.
    vim workflow_run.json
    ```
 
+   You can use `ica-check-cwl-inputs` from the [*ica-ica-lazy* package][ica_ica_lazy] to confirm your inputs are correct and all gds paths exist prior to launching your workflow.
+
 
 3. Through postman :construction:
 
@@ -406,4 +408,4 @@ You can use `cwl-ica add-maintainer-to-tool` to add a maintainer attribute to a 
 [contributions]: Contributions
 [examples]: https://github.com/umccr/cwl-ica/tree/main/tools/
 [releases]: https://github.com/umccr/cwl-ica/releases
-
+[ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
