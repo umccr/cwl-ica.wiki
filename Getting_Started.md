@@ -338,8 +338,13 @@ There are two recommended ways of running your workflow.
    The following lines may assist you.
  
    ```bash
-   inputs_as_json_str="$(cwltool --make-template workflows/bcl-conversion/3.7.5/bcl-conversion__3.7.5.cwl 2>/dev/null | yq eval --tojson '.' -)"
-   jq --arg input "${inputs_as_json_str}" --arg name workflow_run_name '{name: $name, input: $input | fromjson, engineParameters: {}}' > workflow_run.json <<< {} 
+   inputs_as_json_str="$(cwltool --make-template workflows/bcl-conversion/3.7.5/bcl-conversion__3.7.5.cwl 2>/dev/null | \
+                         yq eval --tojson '.' -)"
+
+   jq --raw-output \
+      --arg input "${inputs_as_json_str}" \
+      --arg name workflow_run_name \
+      '{name: $name, input: $input | fromjson, engineParameters: {}}' > workflow_run.json <<< {} 
    ```
    
    Now edit the template
