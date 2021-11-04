@@ -169,17 +169,25 @@ that uses an environment variable `${PROJECT_API_KEY_PATH}` that is set to the p
 Confusing?? Let's go through an example.
 
 I set my `CWL_ICA_API_KEY_SH` variable to a file under `${CONDA_PREFIX}/etc/get_api_key.sh` 
-(a bash script with executable permissions) with the following contents.  
+(a bash script with executable permissions) with the following contents.
 
 ```shell
 #!/usr/bin/env bash
-#!/usr/bin/env bash
+
+# Set to fail
+set -euo pipefail
 
 # Set GPG right
 export GPG_TTY="$(tty)"
 
-# Get default api key from pass (as done for ica-ica-lazy)
-pass /ica/api-keys/default-api-key
+# Check if project specific api key is available
+if [[ -n ${PROJECT_API_KEY_PATH-} ]] && pass list "/ica/api-keys/${PROJECT_API_KEY_PATH}"; then
+  # Get project specific api key
+  pass "/ica/api-keys/${PROJECT_API_KEY_PATH}"
+else
+  # Get default api key from pass (as done for ica-ica-lazy)
+  pass /ica/api-keys/default-api-key
+fi
 ```
 
 This allows me to use the `pass` binary to store/manage my api-keys for each project.  
@@ -191,6 +199,25 @@ This method has the following benefits:
 
 1. API keys last indefinitely but tokens do not (and should not).  This way, one doesn't have to manually update tokens, or worry about if a token has expired.  
 2. The security level is up to the user.  One could just have a file called `api-key.txt` where this script above simply prints the contents of the file that being the api-key, or they could set up multi-factor authentication when trying to access the api-key .
+
+Once you've configured the script correctly you then need to ensure `CWL_ICA_API_KEY_SH` is in your environment everytime you
+run `cwl-ica`. One way to do this is to add the following script to `${CONDA_PREFIX}/etc/conda/activate.d/` with a name such as `get_api_key.sh`.  
+```shell
+#!/usr/bin/env bash
+
+# Export path to get-api-key script
+export CWL_ICA_API_KEY_SH="${CONDA_PREFIX}/etc/get_api_key.sh"
+```
+
+`${CONDA_PREFIX}/etc/conda/activate.d/` is where all of the `configure-x` subcommands write their outputs to.  
+
+Now when we run `conda activate cwl-ica`, we should expect to see `CWL_ICA_API_KEY_SH` in our environment.  
+
+To confirm that you've completed this step correctly, run:
+
+```shell
+cwl-ica validate-api-key-script  
+```
 
 ## Initialising a category
 
@@ -235,7 +262,7 @@ No one else will use your tool if it's not documented properly.
 Check out [contributions][contributions] or our [examples][examples] :construction: section 
 for more help on mastering your first cwl tool.  
 
-## Registering your tool
+## Registering your tool with `init`
 
 Now you've validated your tool, it's time to "register" it.  This will:
 
