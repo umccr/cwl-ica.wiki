@@ -173,14 +173,16 @@ I set my `CWL_ICA_API_KEY_SH` variable to a file under `${CONDA_PREFIX}/etc/get_
 
 ```shell
 #!/usr/bin/env bash
-gpg \
-  --decrypt \
-  --passphrase-file "${HOME}/.gpg/umccr.txt" \
-  "${HOME}/.password-store/ica/api-keys/${PROJECT_API_KEY_PATH}.gpg"
+#!/usr/bin/env bash
+
+# Set GPG right
+export GPG_TTY="$(tty)"
+
+# Get default api key from pass (as done for ica-ica-lazy)
+pass /ica/api-keys/default-api-key
 ```
 
-This allows me to use the `pass` binary to store/manage my api-keys for each project - note: *`pass` and python's `subprocess`
-module don't work very well together which is why this script is not simply `pass /ica/api-keys/${PROJECT_API_KEY_PATH}`.* 
+This allows me to use the `pass` binary to store/manage my api-keys for each project.  
 When any `cwl-ica` subcommand now tries to access my api-key, I must first enter my gpg password,  the token
 is then stored under `${CONDA_PREFIX}/etc/ica/tokens`.  If the token expires, this script is called again to refresh that
 token.  
@@ -331,13 +333,14 @@ which should have all of the documentation that you need.
 
    You may wish to first edit the input json and then run the launch script.
 
-2. Through postman :construction:
+2. Creating your own workflow submission template
 
-   On each push to the main branch, the GitHub actions builds a postman-json for each project.  
-   This can be imported into postman and allows a user to navigate through all registered workflows and to 
-   launch new workflows from the templates of registered runs for each workflow.  
-   Once imported, you will need to update ICA_ACCESS_TOKEN in the `variable` in the top directory with a token that
-   belongs to the relevant project.   
+   Use the `create-workflow-submission-template` command to create a shell script and an input yaml file of a
+   registered tool or workflow.  
+
+   You will need to first edit the input yaml and then run the launch script.  
+
+   You will also need `yq` and either the `ica` binary or `curl` installed.  
 
 ## Optimising your workflow
 
