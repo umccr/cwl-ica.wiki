@@ -9,16 +9,16 @@
 
 Your workflow and tools files should/must have the following syntax:
 
-`workflows/<workflow_name>/<workflow_version>/<workflow_name>-<workflow-version>.cwl`
+`workflows/<workflow_name>/<workflow_version>/<workflow_name>__<workflow-version>.cwl`
 
 This should also apply for schemas and expressions.  This reduces the amount of 'unnecessary workflow changes', particularly important for production workflows.  
 
 Example: 
 
-Alice has been working on a workflow under `workflows/x/1.0.0/x-1.0.0.cwl`.  Her colleague Bob, decides that he would like to generalise one of the expressions *get_secondary_file* used in Alice's workflow so that it can also take in multiple secondary files and output an array instead. This seems like a good decision from Bob. If he sets it up correctly, Alice should be able to continue using the expression how she'd set it up. However, this expression was placed under `expressions/get_secondary_file.cwl` without any versioning folders or naming conventions.   Although this doesn't have any affect on Alice's workflow, it nonetheless has changed the 'md5sum' of of workflow without her knowing. Therefore, all workflows in production projects that use this expression now have an updated md5sum tag.  
+Alice has been working on a workflow under `workflows/x/1.0.0/x__1.0.0.cwl`.  Her colleague Bob, decides that he would like to generalise one of the expressions *get_secondary_file* used in Alice's workflow so that it can also take in multiple secondary files and output an array instead. This seems like a good decision from Bob. If he sets it up correctly, Alice should be able to continue using the expression how she'd set it up. However, this expression is placed under `expressions/get_secondary_file.cwl` without any versioning folders or naming conventions.  Although this doesn't have any affect on Alice's workflow, it nonetheless has changed the 'md5sum' of her 'packed CWL' workflow without her knowing. Therefore, all workflows in production projects that use this expression now have an updated md5sum attribute.  
 
 Instead, the repository should be set in such a way that Alice would instead place the expression under `expressions/get_secondary_file/1.0.0/get_secondary_file-1.0.0.cwl`.  
-Bob should then create a new expression under `expressions/get_secondary_file/1.0.1/get_secondary_file-1.0.1.cwl` with the generalisation changes as required. Migration from the old expression to the new expression in a workflow can now be done explicitly.  
+Bob should then create a new expression under `expressions/get_secondary_file/1.0.1/get_secondary_file__1.0.1.cwl` with the generalisation changes as required. Migration from the old expression to the new expression in a workflow can now be done explicitly.  
 
 Such a policy should be applied not just for expressions, but for schemas, tools AND workflows (because all workflows can be subworkflows).  For tools and workflows, one can observe the 'used-by' category to show which workflows a tool is used by and thus, what will be affected upstream by changing a tool's definition. 
 

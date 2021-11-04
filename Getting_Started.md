@@ -14,7 +14,7 @@
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
 - [Committing files to the repo](#committing-files-to-the-repo)
 - [Show others how to run your workflow / tool](#show-others-how-to-run-your-workflow--tool)
-- [Running a workflow](#running-a-workflow)
+- [Running a workflow through ICA](#running-a-workflow-through-ica)
 - [Optimising your workflow](#optimising-your-workflow)
 - [Updating configuration files](#updating-configuration-files)
   - [Changing the default user](#changing-the-default-user)
@@ -319,14 +319,15 @@ To register a run instance use either:
 You see the existing list of tools and workflows registered with the following commands:
 `cwl-ica list-tool-runs` or `cwl-ica list-workflow-runs`.
 
-## Running a workflow
+## Running a workflow through ICA
+
+If you are unsure on how to run a particular workflow, check out the [ica catalogue page][catalogue] :construction:, 
+which should have all of the documentation that you need. 
 
 There are two recommended ways of running your workflow.  
-
-If you are unsure on how to run a workflow, check out the [ica catalogue page][catalogue] :construction:, 
-which should have all of the documentation that you need. 
  
 1. Copying a tool / workflow submission template
+   > Available if an ICA workflow run has been registered for this workflow
 
    Use the `copy-workflow-submission-template` command to create a shell script and an input json file of a
    registered workflow or tool.  
@@ -386,4 +387,4 @@ You can use `cwl-ica add-maintainer-to-tool` to add a maintainer attribute to a 
 [contributions]: Contributions
 [examples]: https://github.com/umccr/cwl-ica/tree/main/tools/
 [releases]: https://github.com/umccr/cwl-ica/releases
-
+[ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
