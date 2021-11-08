@@ -8,7 +8,7 @@
   - [Setting the api-key access script](#setting-the-api-key-access-script)
 - [Initialising a category](#initialising-a-category)
 - [Building your first tool](#building-your-first-tool)
-- [Registering your tool](#registering-your-tool)
+- [Registering your tool with `init`](#registering-your-tool-with-init)
 - [Building your first workflow](#building-your-first-workflow)
 - [Registering your workflow](#registering-your-workflow)
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
@@ -20,6 +20,7 @@
   - [Changing the default user](#changing-the-default-user)
   - [Adding a workflow or tool to a project](#adding-a-workflow-or-tool-to-a-project)
   - [Adding a category to a tool or workflow](#adding-a-category-to-a-tool-or-workflow)
+  - [Manually running the GitHub Actions Sync Tools and Workflows step](#manually-running-the-github-actions-sync-tools-and-workflows-step)
 - [Acknowledging a contributor / maintainer of a tool or workflow](#acknowledging-a-contributor--maintainer-of-a-tool-or-workflow)
 
 ## Installation
@@ -64,8 +65,8 @@ If you are a member of the UMCCR GitHub organisation use one of the following op
 
 1. Cloning the entire repo (simple)
 ```shell
-# subout the umccr repository for your own in the case of forking
-git clone -b beta-release git@github.com:umccr/cwl-ica.git
+# Subout the umccr repository for your own in the case of forking
+git clone git@github.com:umccr/cwl-ica.git
 ```
 
 2. Using a sparse checkout (recommended)
@@ -76,7 +77,6 @@ No source files or GH Actions files are cloned.
 ```shell
 git clone \
   --no-checkout \
-  -b beta-release \
   git@github.com:umccr/cwl-ica.git 
 ( 
   cd cwl-ica
@@ -180,8 +180,13 @@ set -euo pipefail
 # Set GPG right
 export GPG_TTY="$(tty)"
 
+# Check pass binary exists
+if ! type pass 1>/dev/null 2>&1; then
+  echo "Could not find path to binary 'pass'. Please install pass first" 1>&2
+fi
+
 # Check if project specific api key is available
-if [[ -n ${PROJECT_API_KEY_PATH-} ]] && pass list "/ica/api-keys/${PROJECT_API_KEY_PATH}"; then
+if [[ -n ${PROJECT_API_KEY_PATH-} ]] && pass list "/ica/api-keys/${PROJECT_API_KEY_PATH}" 1>/dev/null 2>&1; then
   # Get project specific api key
   pass "/ica/api-keys/${PROJECT_API_KEY_PATH}"
 else
@@ -302,11 +307,13 @@ workflow version on each push to the main branch.  You may also 'sync' your tool
 
 `cwl-ica tool-sync` or `cwl-ica workflow-sync`.  
 
-For production tools / workflows, you will need to first push to the main branch which will create 
-a new version suffix based on the git commit of the merge.  
+For production tools / workflows, you will need to first create a pull-request to the main branch and request the workflow changes be approved.    
+If someone else approves the changes this will trigger a GitHub Actions workflow which will create 
+a new version suffix based on the git commit of the latest commit to the branch.  
 
-Since all pushes to the main branch are required to be a pull-request, it is recommended the workflow 
-has been first been fully tested in a non-production project.  
+It is recommended the workflow has been first been fully tested in a non-production project first prior to creating a pull-request.
+
+See below on how to manually trigger the GitHub Actions command if it fails the first time.  
 
 ## Committing files to the repo
 
@@ -402,6 +409,21 @@ You may use the `set-default-*` subcommands to do so, then reactivate your fresh
 To add a category to a tool try `cwl-ica add-category-to-tool`? This will update the ICA workflow ID and append the category to that tool in `tool.yaml` 
 
 `cwl-ica add-category-to-tool` will do the same thing for workflows.  
+
+### Manually running the GitHub Actions Sync Tools and Workflows step
+
+There may be a situation where one wishes to re-run the sync-tools-and-sync-workflows manually.  
+This may be post-approval of a pull-request that then requires more changes, or the workflow failed initially.  
+Whatever the reason, there is an answer.  
+ 
+1. Create a branch (you may already have one on a PR)
+2. Click on Actions -> Sync tools and sync workflows
+3. Click 'Run workflow'
+4. Wait 20 minutes or so for the workflow to complete.  
+
+A gif is shown below on how to do steps 1 to 3:
+
+![manually-trigger-sync-tools](gifs/manually-trigger-workflows.gif)
 
 ## Acknowledging a contributor / maintainer of a tool or workflow
 
