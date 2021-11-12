@@ -102,6 +102,8 @@ Phoa, quite a lot to unpack there, let's break down the parameters a little:
 
 ### Step 4: Updating our inputs
 
+> I would highly recommend using an IDE for this section
+
 Let's go through and find-and-replace our gds-path inputs in `debug-sample-SBJ01051.template.yaml`:
   * Replace `gds://production/primary_data/211104_A00130_0181_AHWC25DSX2/WGS_TsqNano/`
   * With `gds://development/debugging/211104_A00130_0181_AHWC25DSX2/WGS_TsqNano/input-fastqs/`
