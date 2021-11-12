@@ -1,4 +1,4 @@
-# Stories
+# Stories <!-- omit in toc -->
 
 > This is a 'growing' collection of day-to-day use cases where cwl-ica and ica-ica-lazy can help
 > Some experience of ica-ica-lazy and cwl-ica is expected by the reader in this section.  
