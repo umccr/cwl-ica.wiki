@@ -1,5 +1,6 @@
 - [Home](Home)
 - [Getting Started](Getting_Started)
+- [Stories](Stories)
 - [Commands](Commands)
 - [Best Practises](Best_Practises)
 - [Configure](Configure)
