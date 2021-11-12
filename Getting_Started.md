@@ -264,8 +264,8 @@ Fill out the rest of the tool and then validate it. You should also test the too
 `cwl-ica tool-validate` can be the most laborious part of the process but for good reason. 
 No one else will use your tool if it's not documented properly.  
 
-Check out [contributions][contributions] or our [examples][examples] :construction: section 
-for more help on mastering your first cwl tool.  
+Check out [contributions][contributions] or our [tools][tools] section 
+for some examples on mastering your first cwl tool.  
 
 ## Registering your tool with `init`
 
@@ -431,9 +431,14 @@ Tasks switch hands from time to time, how does one update a tool to show the con
 
 You can use `cwl-ica add-maintainer-to-tool` to add a maintainer attribute to a tool, `cwl-ica add-maintainer-to-workflow` also exists for adding maintainers to a workflow.
 
+## Further reading
 
-[catalogue]: ica-catalogue.md
+I would highly recommend checking out the ['Stories' section][stories] for applications of cwl-ica in conjunction with ['ica-ica-lazy'][ica_ica_lazy].
+
+
+[catalogue]: https://github.com/umccr/cwl-ica/tree/main/cwl-ica-catalogue.md
 [contributions]: Contributions
-[examples]: https://github.com/umccr/cwl-ica/tree/main/tools/
+[stories]: Stories
+[tools]: https://github.com/umccr/cwl-ica/tree/main/tools/
 [releases]: https://github.com/umccr/cwl-ica/releases
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
