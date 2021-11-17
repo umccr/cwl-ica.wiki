@@ -3,16 +3,27 @@
 > This is a 'growing' collection of day-to-day use cases where cwl-ica and ica-ica-lazy can help
 > Some experience of ica-ica-lazy and cwl-ica is expected by the reader in this section.  
 
-- [Stories](#stories)
-  - [Story 1: Debugging a rogue sample by tinkering parameters](#story-1-debugging-a-rogue-sample-by-tinkering-parameters)
-    - [Background:](#background)
-    - [Step 1: Determining the workflow ID.](#step-1-determining-the-workflow-id)
-    - [Step 2: Migrating data over to the development project](#step-2-migrating-data-over-to-the-development-project)
-    - [Step 3: Replicating the workflow](#step-3-replicating-the-workflow)
-    - [Step 4: Updating our inputs](#step-4-updating-our-inputs)
-    - [Step 5: Updating our engine parameters](#step-5-updating-our-engine-parameters)
-    - [Step 6: Check parameters are sound](#step-6-check-parameters-are-sound)
-    - [Step 6: Launch the workflow](#step-6-launch-the-workflow)
+- [Story 1: Debugging a rogue sample by tinkering parameters](#story-1-debugging-a-rogue-sample-by-tinkering-parameters)
+  - [Background:](#background)
+  - [Step 1: Determining the workflow ID.](#step-1-determining-the-workflow-id)
+  - [Step 2: Migrating data over to the development project](#step-2-migrating-data-over-to-the-development-project)
+  - [Step 3: Replicating the workflow](#step-3-replicating-the-workflow)
+  - [Step 4: Updating our inputs](#step-4-updating-our-inputs)
+  - [Step 5: Updating our engine parameters](#step-5-updating-our-engine-parameters)
+  - [Step 6: Check parameters are sound](#step-6-check-parameters-are-sound)
+  - [Step 6: Launch the workflow](#step-6-launch-the-workflow)
+- [Story 2: Uploading data from HPC](#story-2-uploading-data-from-hpc)
+  - [Background:](#background-1)
+  - [Some extra reading](#some-extra-reading)
+  - [Uploading from HPC with gds-sync-upload](#uploading-from-hpc-with-gds-sync-upload)
+    - [Step 1: Enter HPC and then enter context](#step-1-enter-hpc-and-then-enter-context)
+    - [Step 2: Run upload command (with dry-run)](#step-2-run-upload-command-with-dry-run)
+    - [Step 3: Run upload command](#step-3-run-upload-command)
+  - [Uploading from HPC with gds-sync-upload (via a local desktop)](#uploading-from-hpc-with-gds-sync-upload-via-a-local-desktop)
+    - [Step 1: Enter context on laptop](#step-1-enter-context-on-laptop)
+    - [Step 2: Create bash script and upload to HPC](#step-2-create-bash-script-and-upload-to-hpc)
+    - [Step 3: Enter HPC and run file](#step-3-enter-hpc-and-run-file)
+    - [Step 4: Edit file and remove '--dryrun'](#step-4-edit-file-and-remove---dryrun)
 
 ## Story 1: Debugging a rogue sample by tinkering parameters
 
@@ -154,4 +165,121 @@ Run the following command to launch the workflow:
 bash debug-sample-SBJ01051.launch.sh
 ```
 
+## Story 2: Uploading data from HPC
+
+### Background:
+
+There have been some instances where using the `ica` binary has meant that files 
+larger than 80 Gb were not able to be uploaded to gds.  
+
+I would highly recommend using `gds-sync-upload` from [ica-ica-lazy][ica_ica_lazy] which
+assumes the user has aws v2 installed over the `ica` binary for any upload or download of files to gds.  
+
+In this story we will go through two examples of uploading data to gds using `gds-sync-upload`.  
+One where the user has `ica-ica-lazy` installed on HPC and the latter where `ica-ica-lazy` is installed only on
+the user's laptop.  
+
+### Some extra reading 
+
+`gds-sync-upload` and `gds-sync-download` allow the user to add in
+additional aws s3 sync commands to customise the upload / download to contain only the files of interest. 
+
+This story exposes the user to the `--include` and `--exclude` [aws s3 sync parameters][aws_s3_sync_parameters].  
+These parameters work in the opposite order to rsync parameters.  
+Here, the parameters are prioritised from right to left.  
+
+For example, the following code will include all files ending in _.fastq.gz_ but omit all else.  
+```
+aws s3 sync ... --exclude '*' --include '*fastq.gz'
+```
+
+We can use the `--dryrun` parameter to ensure that our logic is correct before running the command.  
+
+### Uploading from HPC with gds-sync-upload
+
+This is by far the simplest way, we expect the user to have an admin token installed onto the project they wish to upload to.
+
+#### Step 1: Enter HPC and then enter context
+
+```bash
+ssh myuser@hpc.edu.au
+
+ica-context-switcher --scope admin --project development
+```
+
+#### Step 2: Run upload command (with dry-run)
+
+```bash
+gds-sync-upload \
+  --src-path /g/data/gx8/projects/Mitchell_temp/DRAGEN_Debug/2021-11-15T0656_All_WGS_SBJ00040/data/ \
+  --gds-path gds://umccr-temp-data-dev/helen/wgs/SBJ00040/fastq/ \
+  --exclude='*' \
+  --include='190418_A00130_0101_BHKJT3DSXX_SBJ00040_MDX190025_L1900373_R*_001.fastq.gz' \
+  --dryrun
+```
+
+We should expect only the paired reads from the MDX190025 sample to be uploaded, observe the logs carefully.  
+
+#### Step 3: Run upload command
+
+Now re-run the command but omit the the dryrun parameter
+
+```bash
+gds-sync-upload \
+  --src-path /g/data/gx8/projects/Mitchell_temp/DRAGEN_Debug/2021-11-15T0656_All_WGS_SBJ00040/data/ \
+  --gds-path gds://umccr-temp-data-dev/helen/wgs/SBJ00040/fastq/ \
+  --exclude='*' \
+  --include='190418_A00130_0101_BHKJT3DSXX_SBJ00040_MDX190025_L1900373_R*_001.fastq.gz' \
+  --dryrun
+```
+
+### Uploading from HPC with gds-sync-upload (via a local desktop)
+
+We use the `--write-script-path` to first write the script to a file and then execute elsewhere.  
+Rather than having to write the file locally and then upload to HPC, we can do this all in one step by
+using `/dev/stdout` and the `|` parameter.  
+
+#### Step 1: Enter context on laptop
+
+```bash
+ica-context-switcher --scope admin --project development
+```
+
+#### Step 2: Create bash script and upload to HPC
+
+```bash
+gds-sync-upload \
+  --src-path /g/data/gx8/projects/Mitchell_temp/DRAGEN_Debug/2021-11-15T0656_All_WGS_SBJ00040/data/ \
+  --gds-path gds://umccr-temp-data-dev/helen/wgs/SBJ00040/fastq/ \
+  --write-script-path /dev/stdout \
+  --exclude='*' \
+  --include='190418_A00130_0101_BHKJT3DSXX_SBJ00040_MDX190025_L1900373_R*_001.fastq.gz' \
+  --dryrun | \
+ssh myuser@hpc.edu.au 'cat > upload-files-to-gds.sh'
+```
+
+We should expect only the paired reads from the MDX190025 sample to be uploaded, observe the logs carefully.  
+
+#### Step 3: Enter HPC and run file
+
+Observe the logs carefully, ensure output matches expected files to be uploaded
+
+```bash
+ssh myuser@hpc.edu.au
+
+bash upload-files-to-gds.sh
+```
+
+#### Step 4: Edit file and remove '--dryrun'
+
+Edit the file `upload-files-to-gds.sh` on HPC and remove the `--dryrun` parameter from the aws s3 sync command.  
+
+Then re-run the script
+
+```bash
+bash upload-files-to-gds.sh
+```
+
+
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
+[aws_s3_sync_parameters]: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
