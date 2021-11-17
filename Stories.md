@@ -280,6 +280,10 @@ Then re-run the script
 bash upload-files-to-gds.sh
 ```
 
+#### A note on login nodes
+
+Your system may prevent you from running resource heavy commands on login nodes, therefore, please prefix the command
+with the appropriate scheduling system command, i.e `srun`, `qsub` etc.  
 
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
 [aws_s3_sync_parameters]: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
