@@ -229,8 +229,7 @@ gds-sync-upload \
   --src-path /g/data/gx8/projects/Mitchell_temp/DRAGEN_Debug/2021-11-15T0656_All_WGS_SBJ00040/data/ \
   --gds-path gds://umccr-temp-data-dev/helen/wgs/SBJ00040/fastq/ \
   --exclude='*' \
-  --include='190418_A00130_0101_BHKJT3DSXX_SBJ00040_MDX190025_L1900373_R*_001.fastq.gz' \
-  --dryrun
+  --include='190418_A00130_0101_BHKJT3DSXX_SBJ00040_MDX190025_L1900373_R*_001.fastq.gz'
 ```
 
 ### Uploading from HPC with gds-sync-upload (via a local desktop)
