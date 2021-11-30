@@ -24,6 +24,14 @@
     - [Step 2: Create bash script and upload to HPC](#step-2-create-bash-script-and-upload-to-hpc)
     - [Step 3: Enter HPC and run file](#step-3-enter-hpc-and-run-file)
     - [Step 4: Edit file and remove '--dryrun'](#step-4-edit-file-and-remove---dryrun)
+    - [A note on login nodes](#a-note-on-login-nodes)
+- [Story 3: Using the CWL-ICA api to query run usages](#story-3-using-the-cwl-ica-api-to-query-run-usages)
+  - [Setup](#setup)
+  - [Step 1: Enter a project (with at-least read only scope)](#step-1-enter-a-project-with-at-least-read-only-scope)
+  - [Step 2: Module Imports / Globals](#step-2-module-imports--globals)
+  - [Step 3: Import a ctTSO run](#step-3-import-a-cttso-run)
+  - [Step 4: Investigating tasks inside a workflow](#step-4-investigating-tasks-inside-a-workflow)
+  - [Step 5: Plotting some metrics](#step-5-plotting-some-metrics)
 
 ## Story 1: Debugging a rogue sample by tinkering parameters
 
@@ -282,7 +290,330 @@ bash upload-files-to-gds.sh
 #### A note on login nodes
 
 Your system may prevent you from running resource heavy commands on login nodes, therefore, please prefix the command
-with the appropriate scheduling system command, i.e `srun`, `qsub` etc.  
+with the appropriate scheduling system command, i.e `srun`, `qsub` etc.
+
+## Story 3: Using the CWL-ICA api to query run usages
+
+> This uses a python object 
+
+### Setup
+
+You should have [ica-ica-lazy](https://github.com/umccr/ica-ica-lazy/wiki/Getting_Started) installed 
+and have installed [cwl-ica](https://github.com/umccr/cwl-ica/wiki/Getting_Started#installation) through conda.
+
+You may wish to install seaborn for step 5.
+
+```bash
+conda install seaborn \
+  --yes \
+  --channel conda-forge \ 
+  --name cwl-ica 
+```
+
+### Step 1: Enter a project (with at-least read only scope)
+
+Create a token if it doesn't already exist
+
+```bash
+ica-add-access-token --project-name production --scope read-only
+```
+
+Enter the project
+```bash
+ica-context-switcher --project-name production --scope read-only
+```
+
+Activate the cwl-ica conda env
+```
+conda activate cwl-ica
+```
+
+Then open up an ipython console (every subsequent step is completed in this console)
+
+### Step 2: Module Imports / Globals
+
+* Import the `ICAWorkflowRun` class from `cwl-ica`,   
+
+* Import the environ module from `os` so we can collect our token.  
+
+* And `attrgetter` from the `operator` for some list handling
+
+* And `seaborn` for working with some plot generation
+
+```python
+from classes.ica_workflow_run import ICAWorkflowRun
+from os import environ
+from operator import attrgetter
+import seaborn as sns
+from matplotlib import pyplot as plt
+```
+
+For globals, we set our workflow run id we will be interacting with.
+
+```python
+WORKFLOW_RUN_ID = "wfr.a448336414e14de0949812bbe135c4b1"
+```
+
+### Step 3: Import a ctTSO run 
+
+```python
+cttso_run = ICAWorkflowRun(WORKFLOW_RUN_ID, project_token=environ["ICA_ACCESS_TOKEN"])
+```
+
+Let's see what methods and attributes are available to us
+
+```python
+[print(item)
+ for item in dir(cttso_run)
+ if not item.startswith("__")
+];
+```
+
+    from_dict
+    get_ica_wes_configuration
+    get_run_instance
+    get_task_ids_and_step_names_from_workflow_run_history
+    get_task_run_objs
+    get_task_step_name_from_absolute_path_and_state_name
+    get_workflow
+    get_workflow_duration
+    get_workflow_run_history
+    ica_engine_parameters
+    ica_input
+    ica_output
+    ica_project_launch_context_id
+    ica_task_objs
+    ica_workflow_id
+    ica_workflow_name
+    ica_workflow_run_instance_id
+    ica_workflow_run_name
+    ica_workflow_version_name
+    split_href_by_id_and_version
+    to_dict
+    workflow_duration
+    workflow_end_time
+    workflow_start_time
+
+
+### Step 4: Investigating tasks inside a workflow
+
+First let's see how many tasks there are
+
+
+```python
+len(cttso_run.ica_task_objs)
+```
+
+    27
+
+
+Wow! Let's see the methods for a given task run object
+
+
+```python
+[print(item)
+ for item in dir(cttso_run.ica_task_objs[0])
+ if not item.startswith("__")
+];
+```
+
+    compress_metrics
+    decompress_metrics
+    from_dict
+    get_gds_configuration
+    get_metrics
+    get_pod_metrics_file
+    get_pod_metrics_file_url
+    get_task_cpus
+    get_task_duration
+    get_task_memory
+    get_task_name
+    get_task_object
+    get_tes_configuration
+    get_usage_dict
+    ica_task_run_instance_id
+    pod_metrics_to_df
+    read_pod_metrics_file
+    task_cpus
+    task_duration
+    task_memory
+    task_metrics
+    task_name
+    task_start_time
+    task_step_name
+    task_stop_time
+    to_dict
+
+
+Let's see which task took the longest
+
+
+```python
+longest_task = max(cttso_run.ica_task_objs, key=lambda item: item.task_duration)
+print(f"{longest_task.task_name} took {longest_task.task_duration} seconds to complete")
+```
+
+    tso500-ctdna-analysis-workflow__1.1.0--120.cwl took 16017 seconds to complete
+
+
+Let's have a look at some of the metrics of this task
+
+
+```python
+longest_task.task_metrics
+```
+
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>timestamp</th>
+      <th>cpu</th>
+      <th>memory</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1637747210</td>
+      <td>2.0</td>
+      <td>0.8</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1637747269</td>
+      <td>0.5</td>
+      <td>3.7</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1637747323</td>
+      <td>15.5</td>
+      <td>37.3</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>1637747387</td>
+      <td>3.3</td>
+      <td>13.1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>1637747451</td>
+      <td>3.5</td>
+      <td>24.8</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>492</th>
+      <td>1637762094</td>
+      <td>1.0</td>
+      <td>30.1</td>
+    </tr>
+    <tr>
+      <th>494</th>
+      <td>1637762155</td>
+      <td>1.0</td>
+      <td>31.2</td>
+    </tr>
+    <tr>
+      <th>497</th>
+      <td>1637762207</td>
+      <td>1.0</td>
+      <td>32.5</td>
+    </tr>
+    <tr>
+      <th>498</th>
+      <td>1637762273</td>
+      <td>0.0</td>
+      <td>31.4</td>
+    </tr>
+    <tr>
+      <th>500</th>
+      <td>1637762329</td>
+      <td>0.0</td>
+      <td>31.4</td>
+    </tr>
+  </tbody>
+</table>
+<p>253 rows × 3 columns</p>
+</div>
+
+
+### Step 5: Plotting some metrics
+
+Let's plot the cpu and memory of this task over time
+
+
+```python
+from matplotlib.ticker import FuncFormatter
+from datetime import datetime
+
+def epoch_to_human_readable(x, position):
+    # Convert time in seconds to hours or minutes
+    timestamp_obj = datetime.fromtimestamp(x)
+    if x == 0:
+        return 0
+    s = f"{timestamp_obj.hour:02d}:{timestamp_obj.minute:02d}"
+    return s
+```
+
+
+```python
+# Set ax values
+fig, ax = plt.subplots()
+
+# Plot CPU
+cpu_ax = sns.lineplot(x="timestamp", y="cpu", data=longest_task.task_metrics, ax=ax)
+
+# Plot Mem
+mem_ax = sns.lineplot(x="timestamp", y="memory", 
+                      data=longest_task.task_metrics, 
+                      color='orange', ax=cpu_ax.twinx())
+
+# Set title
+fig.suptitle(f"CPU / Mem overtime for {longest_task.task_name}")
+
+# Set xlabel
+ax.set_xlabel("Time (HH:MM)")
+ax.set_xticklabels(cpu_ax.get_xticklabels(), rotation=45, ha='right');
+ax.xaxis.set_major_formatter(FuncFormatter(epoch_to_human_readable));
+
+# Set ylabel
+cpu_ax.set_ylabel("CPUs");
+mem_ax.set_ylabel("Memory (GB)");
+
+# Set boundaries
+cpu_ax.set_xlim(left=longest_task.task_metrics.timestamp.min(),
+                right=longest_task.task_metrics.timestamp.max())
+
+plt.show()
+plt.close()
+```
+
+    
+![png](images/cttso_metrics.png)
+    
 
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
 [aws_s3_sync_parameters]: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
