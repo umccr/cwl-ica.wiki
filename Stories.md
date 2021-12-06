@@ -32,6 +32,12 @@
   - [Step 3: Import a ctTSO run](#step-3-import-a-cttso-run)
   - [Step 4: Investigating tasks inside a workflow](#step-4-investigating-tasks-inside-a-workflow)
   - [Step 5: Plotting some metrics](#step-5-plotting-some-metrics)
+- [Story 5: Testing new versions of tools with engine parameter overrides](#story-5-testing-new-versions-of-tools-with-engine-parameter-overrides)
+  - [Background:](#background-2)
+  - [Setup](#setup-1)
+  - [Step 1: Using an existing workflow run template](#step-1-using-an-existing-workflow-run-template)
+  - [Step 2: Getting the workflow step ids](#step-2-getting-the-workflow-step-ids)
+  - [Step 3: Updating the docker tag for a tool through engine parameter overrides](#step-3-updating-the-docker-tag-for-a-tool-through-engine-parameter-overrides)
 
 ## Story 1: Debugging a rogue sample by tinkering parameters
 
@@ -614,6 +620,81 @@ plt.close()
     
 ![png](images/cttso_metrics.png)
     
+
+## Story 5: Testing new versions of tools with engine parameter overrides
+
+
+### Background:
+
+There are some CWL workflows we may wish to test frequently, with new versions of tools.  
+It may be useful to test with a plugin rather than updating the tool itself, which may be disruptive to other users in 
+that project.  
+
+An example of such a tool is umccrise.  
+
+### Setup
+
+You should have [ica-ica-lazy](https://github.com/umccr/ica-ica-lazy/wiki/Getting_Started) installed 
+and have installed [cwl-ica](https://github.com/umccr/cwl-ica/wiki/Getting_Started#installation) through conda.
+
+Activate the cwl-ica conda env and enter the context you wish to launch your project in.
+
+```bash
+# Enter cwl-ica conda env
+conda activate cwl-ica
+
+# Add context switcher
+ica-context-switcher --scope admin --project-name development
+```
+
+### Step 1: Using an existing workflow run template  
+
+Similar to story 1, we will use a previous workflow run to initialise our workflow run yaml template.  
+
+```bash
+cwl-ica create-workflow-submission-template \
+  --prefix umccrise-prod-test \
+  --workflow-path workflows/umccrise-with-dragen-germline-pipeline/2.0.0--3.9.3/umccrise-with-dragen-germline-pipeline__2.0.0--3.9.3.cwl \
+  --ica-workflow-run-instance-id wfr.191ae274ea4d4d29a5087f39306826c0 \
+  --project production_workflows \
+  --launch-project production \
+  --ignore-workflow-id-mismatch
+```
+
+This will create the files `umccrise-prod-test.template.yaml` and `umccrise-prod-test.launch.sh`.   
+
+### Step 2: Getting the workflow step ids
+
+In order to edit the umccrise tool, we will need to know the step ids of the umccrise pipeline.  
+
+```bash
+cwl-ica get-workflow-step-ids \
+  --workflow-path workflows/umccrise-with-dragen-germline-pipeline/2.0.0--3.9.3/umccrise-with-dragen-germline-pipeline__2.0.0--3.9.3.cwl
+```
+
+This yields
+```python
+[   'get_tumor_bam_file_from_somatic_directory',
+    'get_tumor_name_from_bam_header',
+    'run_dragen_germline_pipeline_step/create_dummy_file_step',
+    'run_dragen_germline_pipeline_step/create_fastq_list_csv_step',
+    'run_dragen_germline_pipeline_step/dragen_qc_step',
+    'run_dragen_germline_pipeline_step/run_dragen_germline_step',
+    'run_umccrise_pipeline_step']
+```
+
+### Step 3: Updating the docker tag for a tool through engine parameter overrides
+
+Now we can update the docker tag through the engine parameter overrides in `umccrise-prod-test.template.yaml` like so:
+
+```yaml
+engineParameters:
+  overrides:
+    run_umccrise_pipeline_step:
+      requirements:
+        DockerRequirement:
+          dockerPull: "<new_docker_image_path/tag>"
+```
 
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
 [aws_s3_sync_parameters]: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
