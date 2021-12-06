@@ -32,7 +32,7 @@
   - [Step 3: Import a ctTSO run](#step-3-import-a-cttso-run)
   - [Step 4: Investigating tasks inside a workflow](#step-4-investigating-tasks-inside-a-workflow)
   - [Step 5: Plotting some metrics](#step-5-plotting-some-metrics)
-- [Story 5: Testing new versions of tools with engine parameter overrides](#story-5-testing-new-versions-of-tools-with-engine-parameter-overrides)
+- [Story 4: Testing new versions of tools with engine parameter overrides](#story-4-testing-new-versions-of-tools-with-engine-parameter-overrides)
   - [Background:](#background-2)
   - [Setup](#setup-1)
   - [Step 1: Using an existing workflow run template](#step-1-using-an-existing-workflow-run-template)
@@ -609,7 +609,7 @@ plt.close()
 ![png](images/cttso_metrics.png)
     
 
-## Story 5: Testing new versions of tools with engine parameter overrides
+## Story 4: Testing new versions of tools with engine parameter overrides
 
 
 ### Background:
