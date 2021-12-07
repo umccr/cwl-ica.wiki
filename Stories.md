@@ -38,6 +38,12 @@
   - [Step 1: Using an existing workflow run template](#step-1-using-an-existing-workflow-run-template)
   - [Step 2: Getting the workflow step ids](#step-2-getting-the-workflow-step-ids)
   - [Step 3: Updating the docker tag for a tool through engine parameter overrides](#step-3-updating-the-docker-tag-for-a-tool-through-engine-parameter-overrides)
+- [Story 5: Sharing data to an external user with HPC access](#story-5-sharing-data-to-an-external-user-with-hpc-access)
+  - [Background](#background-3)
+  - [Setup](#setup-2)
+  - [Step 1: Create the download script](#step-1-create-the-download-script)
+  - [Step 2: Place the script on HPC / pass to external user](#step-2-place-the-script-on-hpc--pass-to-external-user)
+  - [Step 3: Run the download script.](#step-3-run-the-download-script)
 
 ## Story 1: Debugging a rogue sample by tinkering parameters
 
@@ -683,6 +689,99 @@ engineParameters:
         DockerRequirement:
           dockerPull: "<new_docker_image_path/tag>"
 ```
+
+## Story 5: Sharing data to an external user with HPC access
+
+### Background
+
+Not all customers are going to have ICA installed or have an ICA account.  
+While we can provide them with a list of presigned urls, this isn't very practical for most users and does not provide
+the correct directory structure.  
+
+In this tutorial we expect the external user to have:
+* Some basic unix commandline knowledge
+* Access to a unix system with `jq`, `python3` and `wget` installed
+* Access to a file system with adequate space to download data (such as a HPC)
+
+In this tutorial I will be downloading a reference dataset from gds to the NCI supercomputer cluster called gadi.   
+
+### Setup
+
+
+You should have [ica-ica-lazy](https://github.com/umccr/ica-ica-lazy/wiki/Getting_Started) installed 
+and have installed [cwl-ica](https://github.com/umccr/cwl-ica/wiki/Getting_Started#installation) through conda.
+
+Activate the cwl-ica conda env and enter the context you wish to launch your project in.
+
+```bash
+# Enter cwl-ica conda env
+conda activate cwl-ica
+
+# Add context switcher
+ica-context-switcher --scope read-only --project-name development
+```
+
+
+### Step 1: Create the download script
+
+Run the following command to create a download script for a specific folder
+
+```bash
+gds-create-download-script \
+  --gds-path gds://development/qc_reference_data/ \
+  --output-prefix qc_reference_data
+```
+
+We now have the file `qc_reference_data.sh` which has a suite of presigned urls inside a very long base64 string.  
+The external client does not need to have any knowledge of presigned urls or base64 in order to run the script.  
+
+### Step 2: Place the script on HPC / pass to external user
+
+In this example I will upload our script `qc_reference_data.sh` to my home directory on NCI through `scp`.  
+You may send through this script however means necessary (although securely) to your external client.
+
+```bash
+scp qc_reference_data.sh al9223@gadi.nci.org.au:/home/563/al9223/
+```
+
+### Step 3: Run the download script.  
+> This step is run by the external client 
+
+It is not recommended running anything on the login node on gadi so first the client runs an interactive qsub command.
+
+```bash
+qsub \
+  -I \
+  -P gx8 \
+  -q copyq -l walltime=10:00:00,ncpus=1,mem=10G,storage=gdata/gx8+scratch/gx8
+```
+
+Once in the copy queue the client can run the following command
+
+```bash
+bash qc_reference_data.sh --help
+
+  Usage qc_reference_data.sh (--output-directory <output_directory>)
+
+  Description:
+    Download a suite of files from gds://development/qc_reference_data/
+
+  Options:
+    --output-directory:  Local output path
+
+  Requirements:
+    * jq
+    * python3
+```
+
+Specify the output directory for where we would like to store this data on our HPC
+
+```bash
+bash qc_reference_data.sh --output-directory /scratch/gx8/al9223/tmp/reference_data/
+```
+
+And we're done!!
+
 
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
 [aws_s3_sync_parameters]: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
