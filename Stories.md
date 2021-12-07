@@ -701,9 +701,10 @@ the correct directory structure.
 In this tutorial we expect the external user to have:
 * Some basic unix commandline knowledge
 * Access to a unix system with `jq`, `python3` and `wget` installed
-* Access to a file system with adequate space to download data (such as a HPC)
+* Access to a file system with adequate space to download data (such as HPC)
 
-In this tutorial I will be downloading a reference dataset from gds to the NCI supercomputer cluster called gadi.   
+In this tutorial I will be providing an external client with a reference dataset from gds.  
+The client can then download the files to the NCI supercomputer cluster called gadi.   
 
 ### Setup
 
