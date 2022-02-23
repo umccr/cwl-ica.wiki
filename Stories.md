@@ -684,7 +684,7 @@ Now we can update the docker tag through the engine parameter overrides in `umcc
 ```yaml
 engineParameters:
   overrides:
-    run_umccrise_pipeline_step:
+    "#run_umccrise_pipeline_step":
       requirements:
         DockerRequirement:
           dockerPull: "<new_docker_image_path/tag>"
