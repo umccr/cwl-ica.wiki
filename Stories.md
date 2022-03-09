@@ -44,6 +44,24 @@
   - [Step 1: Create the download script](#step-1-create-the-download-script)
   - [Step 2: Place the script on HPC / pass to external user](#step-2-place-the-script-on-hpc--pass-to-external-user)
   - [Step 3: Run the download script.](#step-3-run-the-download-script)
+- [Story 6: Meeting notes](#story-6-meeting-notes)
+  - [Assumptions](#assumptions)
+    - [Installations](#installations)
+    - [Configurations](#configurations)
+  - [Steps](#steps)
+    - [Enter context](#enter-context)
+    - [UMCCRise](#umccrise)
+      - [Finding a relevant umccrise-germline pipeline](#finding-a-relevant-umccrise-germline-pipeline)
+      - [Create a umccrise-germline template without values prefilled](#create-a-umccrise-germline-template-without-values-prefilled)
+      - [Launch the umccrise+germline workflow](#launch-the-umccrisegermline-workflow)
+    - [WTS Tool testing](#wts-tool-testing)
+      - [Create template](#create-template)
+      - [Edit template](#edit-template)
+      - [Launch tool.](#launch-tool)
+    - [PON QC](#pon-qc)
+      - [Create the workflow template](#create-the-workflow-template)
+      - [Update yaml](#update-yaml)
+      - [Launch the workflow](#launch-the-workflow)
 
 ## Story 1: Debugging a rogue sample by tinkering parameters
 
@@ -782,6 +800,153 @@ bash qc_reference_data.sh --output-directory /scratch/gx8/al9223/tmp/reference_d
 ```
 
 And we're done!!
+
+
+## Story 6: Meeting notes 
+
+### Assumptions
+
+#### Installations 
+* [cwl-ica](https://github.com/umccr/cwl-ica)
+* [ica-ica-lazy](https://github.com/umccr/ica-ica-lazy)
+* [jq](https://stedolan.github.io/jq/)
+* [yq](https://mikefarah.gitbook.io/yq/)
+
+#### Configurations
+* You're in the `cwl-ica` conda env
+
+### Steps
+
+#### Enter context
+
+This command updates our console's `${ICA_ACCESS_TOKEN}` environment variable so we can use both `ica-ica-lazy` and `ica` commands.
+```bash
+ica-context-switcher --scope admin --project-name development
+```
+
+#### UMCCRise
+
+##### Finding a relevant umccrise-germline pipeline
+
+```bash
+ica workflows runs list --max-items=0 | grep umccrise | less
+```
+
+We then chose `wfr.191ae274ea4d4d29a5087f39306826c0`.
+
+:construction: We then had an issue with running the following command
+
+```bash
+$ cwl-ica create-workflow-submission-template \
+  --access-token "${ICA_ACCESS_TOKEN}" \
+  --ica-workflow-run-instance-id "wfr.191ae274ea4d4d29a5087f39306826c0" \
+  --launch-project development \
+  --project development_workflows \
+  --prefix 'umccrise-testing' \
+  --workflow-path "${CWL_ICA_REPO_PATH}/workflows/umccrise-with-dragen-germline-pipeline/2.0.1--3.9.3/umccrise-with-dragen-germline-pipeline__2.0.1--3.9.3.cwl"
+```
+
+Because it tries to get pod-metrics which have since been deleted - this error will be fixed at some point. 
+
+In future we can use the following logic to make sure that the workDirectory still exists for this workflow. 
+
+```bash
+$ ica workflows runs get wfr.191ae274ea4d4d29a5087f39306826c0 --include engineParameters -o json | \
+  jq '.engineParameters | fromjson | .workDirectory'
+$ ica folders get "gds://wfr.191ae274ea4d4d29a5087f39306826c0/umccrise-workflow-testing"
+Folder not found
+```
+
+If work directory does not exist we cannot use `--ica-workflow-run-instance-id`. Again, will be fixed in a coming release.  
+
+
+##### Create a umccrise-germline template without values prefilled
+
+Same as above, just without the `--ica-workflow-run-instance-id`. 
+If we don't have the `--ica-workflow-run-instance-id` we also don't need the access token.
+
+```bash
+cwl-ica create-workflow-submission-template \
+  --launch-project development \
+  --project development_workflows \
+  --prefix 'umccrise-testing' \
+  --workflow-path "${CWL_ICA_REPO_PATH}/workflows/umccrise-with-dragen-germline-pipeline/2.0.1--3.9.3/umccrise-with-dragen-germline-pipeline__2.0.1--3.9.3.cwl"
+```
+
+Now populate `umccrise-testing.template.yaml` replacing `gds://` placeholders with actual gds file inputs. 
+
+Also comment out any parameters you don't need.
+
+We can also use the following command to get the `input` attribute from the ica-workflow-run-instance-id.  
+
+If `yq --prettyPrint` doesn't work you may need to update your yq command
+
+```bash
+ica workflows runs get -o json wfr.191ae274ea4d4d29a5087f39306826c0 | \
+  jq --raw-output '.input | fromjson | {"input": .}' | \
+  yq --prettyPrint
+```
+
+*Remember* to specify the engineParameters `outputDirectory` and `workDirectory` attributes. 
+You can also comment them out, just don't leave them blank
+
+##### Launch the umccrise+germline workflow
+
+`bash umccrise-testing.launch.yaml`
+
+#### WTS Tool testing
+
+Even though it's run through WES, WTS itself is a tool attribute. Therefor all of our `cwl-ica` commands will replace 'workflow' with 'tool'. 
+
+##### Create template
+
+Generate the WTS tool template like so:
+
+```bash
+cwl-ica create-tool-submission-template \
+  --access-token "${ICA_ACCESS_TOKEN}" \
+  --launch-project development \
+  --project development_workflows \
+  --prefix 'wts-tool-testing' \
+  --tool-path "${CWL_ICA_REPO_PATH/tools/dragen-transcriptome/3.9.3/dragen-transcriptome__3.9.3.cwl"
+```
+
+##### Edit template
+
+Again edit the template, comment out any parameters you don't need, and fix the engine parameters
+
+##### Launch tool.
+
+Run `bash wts-tool-testing.launch.sh` to launch the tool.  
+
+#### PON QC
+
+For PON QC we have a workflow run instance id to copy that won't cause an error, yay!
+
+##### Create the workflow template
+
+```bash
+cwl-ica create-workflow-submission-template \
+  --access-token "${ICA_ACCESS_TOKEN}" \
+  --ica-workflow-run-instance-id "wfr.e0cccb29cf44482182507bd33579270c" \
+  --launch-project development \
+  --project development_workflows \
+  --prefix 'pon-testing' \
+  --workflow-path "${CWL_ICA_REPO_PATH}/workflows/dragen-pon-qc/3.9.3/dragen-pon-qc__3.9.3.cwl"
+```
+
+##### Update yaml
+
+Again edit the template, comment out any parameters you don't need, and fix the engine parameters.  
+
+Most of this work will have been done for you with the template now mimicking the 
+inputs of the workflow run instance id specified in the previous command
+
+##### Launch the workflow
+
+```
+bash pon-testing.launch.sh
+```
 
 
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
