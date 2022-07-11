@@ -4,5 +4,6 @@
 - [Commands](Commands)
 - [Best Practises](Best_Practises)
 - [Configure](Configure)
+- [TypeScript in CWL](TypeScript)
 - Developer
   - [GitHub Actions](GitHub_Actions)
