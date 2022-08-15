@@ -41,15 +41,111 @@ This workflow runs when a file ending in `.cwl` changes on GitHub.
   * You can use the following lines of code to manually create the base64 json string - this has the advantages that tokens created in CWL-ICA do NOT have access to data but only WES and TES scopes.
   * GH Actions does not allow curly braces in env vars which is why we must first encode to base64.  
   * The encoded secrets json is masked from the workflow logs however it is important to note that encoded does NOT equal encrypted. The string can be merely decoded with `base64 -d`
-  ```
-  cd "${CONDA_PREFIX}/etc/ica/tokens"
-  jq --raw-output \
-    --arg prod_token "$(cat production_workflows.txt)" \
-    --arg "dev_token" "$(cat development_workflows.txt)" \
-    --arg "collab_token" "$(cat collab-illumina-dev_workflows.txt)" \
-    '.["COLLAB-ILLUMINA-DEV_WORKFLOWS"]["ICA_ACCESS_TOKEN"]=$collab_token |
-    .["DEVELOPMENT_WORKFLOWS"]["ICA_ACCESS_TOKEN"]=$dev_token |
-    .["PRODUCTION_WORKFLOWS"]["ICA_ACCESS_TOKEN"]=$prod_token | tojson' <<< {} | base64
+  ```bash
+  # Globals
+  API_KEY='INSERT_API_KEY_HERE'
+  
+  declare -A PROJECT_DICT=( \
+    ["collab-illumina-dev_workflows"]="dddd6c29-24d3-49f4-91c0-7e818b3c0a21" \
+    ["development_workflows"]="0df0356d-3637-48a5-80d1-a924642a6556" \
+    ["production_workflows"]="fdd48e11-cdcc-46a9-b5ac-dee3a4c5f19d" \
+  )
+  
+  # Initialise tokens array
+  declare -A PROJECT_TOKENS
+  
+  # Collect personal access token
+  personal_access_token="$( \
+    curl \
+      --silent \
+      --location \
+      --fail \
+      --request POST \
+      --url "${ICA_BASE_URL}/v1/tokens" \
+      --header "Accept: application/json" \
+      --header "X-API-Key: ${API_KEY}" \
+      --header "Content-Length: 0" | \
+    jq --raw-output \
+      '.access_token' \
+  )"
+  
+  # Create token for each project
+  for project in "${!PROJECT_DICT[@]}"; do
+    # Create Token
+    PROJECT_TOKENS+=(["${project}"]="$( \
+      curl \
+        --fail \
+        --silent \
+        --location \
+        --request "POST" \
+        --url "${ICA_BASE_URL}/v1/tokens" \
+        --header "Accept: application/json" \
+        --header "Content-Length: 0" \
+        --header "X-API-Key: ${API_KEY}" \
+        --header "Authorization: Bearer ${personal_access_token}" \
+        --get \
+        --data "cid=${project_id}" \
+        --data "scopes=$( \
+          jq --null-input --raw-output \
+            '
+              [
+                "TES.RUNS.READ",
+                "TES.TASKS.CREATE",
+                "TES.TASKS.DELETE",
+                "TES.TASKS.GRANT",
+                "TES.TASKS.READ",
+                "TES.TASKS.UPDATE",
+                "TES.VERSIONS.CREATE",
+                "TES.VERSIONS.DELETE",
+                "TES.VERSIONS.GRANT",
+                "TES.VERSIONS.READ",
+                "TES.VERSIONS.UPDATE",
+                "WES.RUNS.READ",
+                "WES.SIGNALS.CREATE",
+                "WES.SIGNALS.DELETE",
+                "WES.SIGNALS.GRANT",
+                "WES.SIGNALS.READ",
+                "WES.SIGNALS.UPDATE",
+                "WES.VERSIONS.CREATE",
+                "WES.VERSIONS.DELETE",
+                "WES.VERSIONS.GRANT",
+                "WES.VERSIONS.READ",
+                "WES.VERSIONS.UPDATE",
+                "WES.WORKFLOWS.CREATE",
+                "WES.WORKFLOWS.DELETE",
+                "WES.WORKFLOWS.GRANT",
+                "WES.WORKFLOWS.READ",
+                "WES.WORKFLOWS.UPDATE"
+              ] |
+              join(",")
+            ' \
+        )" | \
+        jq --raw-output \
+          '.access_token' \
+      )"
+    )
+  done
+  
+  # Create object of tokens
+  jq --null-input --raw-output \
+    --arg production_workflows_token "${PROJECT_TOKENS["production_workflows"]}" \
+    --arg development_workflows_token "${PROJECT_TOKENS["development_workflows"]}" \
+    --arg collab_illumina_dev_workflows_token "${PROJECT_TOKENS["collab-illumina-dev_workflows"]}" \
+    '
+      {
+        "PRODUCTION_WORKFLOWS": {
+          "ICA_ACCESS_TOKEN": $production_workflows_token
+        },
+        "COLLAB-ILLUMINA-DEV_WORKFLOWS": {
+          "ICA_ACCESS_TOKEN": $collab_illumina_dev_workflows_token
+        },
+        "DEVELOPMENT_WORKFLOWS": {
+          "ICA_ACCESS_TOKEN": $development_workflows_token
+        }
+      } |
+      tojson |
+      @base64
+    '
   ```
 [releases_page]: https://github.com/umccr/cwl-ica/releases
 [shell_completions]: https://github.com/perlpunk/shell-completions
