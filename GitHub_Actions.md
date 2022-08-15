@@ -72,6 +72,7 @@ This workflow runs when a file ending in `.cwl` changes on GitHub.
   # Create token for each project
   for project in "${!PROJECT_DICT[@]}"; do
     # Create Token
+    project_id="${PROJECT_DICT["${project}"]}"
     PROJECT_TOKENS+=(["${project}"]="$( \
       curl \
         --fail \
