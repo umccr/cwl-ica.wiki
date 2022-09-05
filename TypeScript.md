@@ -54,66 +54,38 @@ TypeScript can "transpile" to ES5.1 which guarantees CWL compatability.
 Using an IDE such as [VSCode][vscode] or [Webstorm][webstorm] can ensure that code errors are picked up quickly at
 create and compilation time, rather than at run time.
 
-We can also use the CWL TypeScript model from the [rabix cwl-ts repo][rabix_cwl_ts_repo] to help us write expressions using CWL Objects.
+We can also use the auto-generated [cwl-ts-auto][cwl_ts_auto] to generate much of the code for us.
 
-## Repo Setup
+## Package Management with Yarn
 
-### Using the rabix-cwl-ts repo as a submodule.
+> Death to node_modules, we're on the yarn v3 train!!
 
-For [cwl-ica][cwl_ica], I have added rabix cwl-ts as a submodule with the following commands:
-* *git submodule add -b master --name rabix-cwl-ts https://github.com/rabix/cwl-ts rabix-cwl-ts*
-* *git add rabix-cwl-ts*
-* *git commit -m "Added rabix as a submodule"*
+First ensure [npm][npm_install] and therefore node is installed and is version 18+
 
-If you would like to use the rabix-cwl-ts repo for your CWL expressions in your repo, you should run something similar.
-
-### Cloning cwl-ica to your local directory
-
-Make sure you use the `--recursive` parameter when running `git clone`.  
-
-If you already have `cwl-ica` cloned locally, you may need to run the following code:  
-
-```bash
-git pull
-git submodule init
-git submodule update
-git submodule status
+```text
+$ type node
+## node is hashed (/usr/bin/node)
+$ node --version
+## v18.8.0
 ```
 
-## TypeScript installation
+Enable the corepack with the following command
+And get yarn ready for action!
 
-To install TypeScript you must first install [npm][npm_install].  
-
-Once npm is installed use the following command to install TypeScript
-
-To install globally you may need to use sudo permissions
-
-```bash
-npm install --global typescript --save-dev
+```shell
+corepack enable
+corepack prepare yarn@stable --activate
 ```
 
-### Installation verification
+Now make sure yarn is available, don't stress as to the version of yarn it is versioned in the project
 
-Verfiy npm installation
+```shell
+$ type yarn
+## yarn is hashed (/home/alexiswl/.yarn/bin/yarn)
 
-```bash
-$ type npm
-npm is hashed (/usr/bin/npm)
+$ yarn --version
+1.22.19
 ```
-
-Check global prefix (this will indicate where TypeScript will be installed)
-
-```bash
-$ npm prefix --global
-/usr
-```
-
-Check TypeScript installation (_tsc_ stands for TypeScript Compiler)
-
-```bash
-type tsc
-```
-
 
 ## Exercise 1: Create a CWL expression 'get bam file from directory' using TypeScript
 
@@ -234,8 +206,64 @@ This step aims
 ```bash
 mkdir typescript-expressions
 cd typescript-expressions
-tsc --init
 ```
+
+## Initialise the yarn directory
+
+We now initialise the yarn directory and install
+all of our requirements
+
+The requirement source pages are linked below:
+* [ts-jest][ts_jest]
+* [cwl-ts-auto][cwl_ts_auto]
+
+```shell
+# Initialise directory
+$ yarn init -2
+
+# Upgrade yarn to the latest stable version
+$ yarn set version stable
+
+# Do a install test
+$ yarn install
+
+# Check the version of yarn
+$ yarn --version
+## 3.2.3
+
+# Ensure that no node_modules directory is created
+$ yarn config set pnpFallbackMode none
+
+# Use the global cache to save creating a heap of files in the git repo
+$ yarn config set enableGlobalCache true
+
+# Add project requirements
+yarn add --dev \
+  typescript \
+  ts-jest \
+  jest \
+  cwl-ts-auto \
+  @types/jest
+
+# Perform a clean up of the project init of items we don't need
+# Unless of course you do need them or they already existed
+# So please DONT copy and paste the command below unless you've read this first
+rm -rf \
+  .editorconfig \
+  .git/ \
+  README.md
+```
+
+## Create the tsconfig json
+
+We now create the TypeScript configuration file
+> By prefixing the command with yarn exec, we ensure the right tsc is used
+
+```shell
+yarn exec tsc --init
+```
+
+### Edit the tsconfig json
 
 This should have created a file _tsconfig.json_ under the directory _typescript-expressions_.  
 
@@ -244,20 +272,26 @@ Open the file and make sure the following compiler options are :
 * _module_ -> _commonjs_  
 * _strict_ -> _true_  
 
+## Create the test config
+
+```shell
+$ yarn exec ts-jest config:init
+```
+
 ### Creating the TypeScript file
 
-> Note, please don't copy / paste, please type this out in your IDE and watch the hints / magic unfold
+> Note, please don't copy / paste, please type this out in your IDE (like webstorm) and watch the hints / magic unfold
 
-Create a blank file in the _typescript-expressions_ subdirectory called _get-bam-file-from-directory.ts_
+Create a blank file in the _typescript-expressions_ subdirectory called _get_bam_file_from_directory.ts_
 
 #### Typescript imports
  
-Import File and Directory from the rabix cwl-ts git submodule
+Import File and Directory from the cwl-ts-auto git submodule
 
 ```typescript
 import {
     File, Directory
-} from "../../../../rabix-cwl-ts/src/mappings/v1.0"
+} from "cwl-ts-auto";
 ```
 
 #### Initialise the function
@@ -288,7 +322,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     /*
     Check input_dir is a directory and has a listing
     */
-    if (input_dir.class === undefined || input_dir.class !== "Directory"){
+    if (input_dir.class_ === undefined || input_dir.class_ !== "Directory"){
         throw new Error("Could not confirm that the first argument was a directory")
     }
     if (input_dir.listing === undefined || input_dir.listing === null){
@@ -321,14 +355,14 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the file listing
     */
     for (const listing_item of input_listing) {
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam"){
             /*
             Got the bam file
             */
             output_bam_obj = listing_item
             break
         }
-        if (listing_item.class == "Directory" && recursive){
+        if (listing_item.class_ == "Directory" && recursive){
             try {
                 // Consider that the bam file might not be in this subdirectory and that is okay
                 output_bam_obj = get_bam_file_from_directory(listing_item, bam_nameroot, recursive)
@@ -351,7 +385,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the listing again and look for the secondary file
     */
     for (const listing_item of input_listing){
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
             /*
             Got the bam index file
             */
@@ -409,7 +443,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
 ```typescript
 import {
     File, Directory
-} from "../../../../rabix-cwl-ts/src/mappings/v1.0"
+} from "cwl-ts-auto"
 
 export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: string): File {
     /*
@@ -421,7 +455,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     /*
     Check input_dir is a directory and has a listing
     */
-    if (input_dir.class === undefined || input_dir.class !== "Directory"){
+    if (input_dir.class_ === undefined || input_dir.class_ !== "Directory"){
         throw new Error("Could not confirm that the first argument was a directory")
     }
     if (input_dir.listing === undefined || input_dir.listing === null){
@@ -444,7 +478,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the file listing
     */
     for (const listing_item of input_listing) {
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam"){
             /*
             Got the bam file
             */
@@ -457,7 +491,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the listing again and look for the secondary file
     */
     for (const listing_item of input_listing){
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
             /*
             Got the bam index file
             */
@@ -515,7 +549,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     // Initialise, checks,
     for (const listing_item of input_listing) {
         // if condition for finding file by basename
-        if (listing_item.class == "Directory" && recursive) {
+        if (listing_item.class_ == "Directory" && recursive) {
             try {
                 // Consider that the bam file might not be in this subdirectory and that is okay
                 output_bam_obj = get_bam_file_from_directory(listing_item, bam_nameroot, recursive)
@@ -540,7 +574,7 @@ The final product should look like so
 ```typescript
 import {
     File, Directory
-} from "../../../../rabix-cwl-ts/src/mappings/v1.0"
+} from "cwl-ts-auto";
 
 export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: string, recursive: boolean=false): File {
     /*
@@ -552,7 +586,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     /*
     Check input_dir is a directory and has a listing
     */
-    if (input_dir.class === undefined || input_dir.class !== "Directory"){
+    if (input_dir.class_ === undefined || input_dir.class_ !== "Directory"){
         throw new Error("Could not confirm that the first argument was a directory")
     }
     if (input_dir.listing === undefined || input_dir.listing === null){
@@ -575,14 +609,14 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the file listing
     */
     for (const listing_item of input_listing) {
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam"){
             /*
             Got the bam file
             */
             output_bam_obj = listing_item
             break
         }
-        if (listing_item.class == "Directory" && recursive){
+        if (listing_item.class_ == "Directory" && recursive){
             try {
                 // Consider that the bam file might not be in this subdirectory and that is okay
                 output_bam_obj = get_bam_file_from_directory(listing_item, bam_nameroot, recursive)
@@ -599,7 +633,7 @@ export function get_bam_file_from_directory(input_dir: Directory, bam_nameroot: 
     Iterate through the listing again and look for the secondary file
     */
     for (const listing_item of input_listing){
-        if (listing_item.class == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
+        if (listing_item.class_ == "File" && listing_item.basename == bam_nameroot + ".bam.bai"){
             /*
             Got the bam index file
             */
@@ -647,47 +681,7 @@ This should create a file called _get_bam_file_from_directory.js_.
 
 Note all of our typing is gone, our _const_ and _let_ declarations have all been converted to _var_.  
 The TypeScript for loops have also been converted to simpler iterables.  
-Our backtick string   
-
-### Setting up the tests framework for our functions
-
-Before we import into CWL, let's ensure that our scripts actually do what we ask of them.  
-
-#### Install the testing software
-
-Create a directory called tests
-```bash
-mkdir tests
-```
-
-Install the [ts-jest][ts_jest] software package.
-
-Also install the jest types package
-
-```bash
-npm install ts-jest
-npm install --save-dev @types/jest
-```
-
-#### Initialise the ts-jest configuration file
-
-Let's initalise the ts-jest configuration, this will create the file _jest.config.js_
-
-```bash
-npx ts-jest config:init
-```
-
-#### Create the package.json file
-
-Create the file _package.json_ with the following contents
-
-```json
-{
-  "scripts": {
-    "test": "jest"
-  }
-}
-```
+Our backtick strings have also been replaced with _concat_ methods.
 
 ### Build the test suite
 
@@ -700,8 +694,8 @@ The _.test.ts_ suffix is important for jest to know which files to read.
 Initialise the test file with the following contents
 
 ```typescript
-import { Directory } from "../../../../../rabix-cwl-ts/src/mappings/v1.0"
-import { File } from "../../../../../rabix-cwl-ts/src/mappings/v1.0"
+import { Directory } from "cwl-ts-auto"
+import { File } from "cwl-ts-auto"
 import {
     get_bam_file_from_directory
 } from "../get_bam_file_from_directory";
@@ -719,6 +713,12 @@ We are emulating the input_dir for a CWL directory here.
 
 ```typescript
 // imports
+import {Directory} from "cwl-ts-auto"
+import {File} from "cwl-ts-auto"
+
+import {
+    get_bam_file_from_directory
+} from "../get_bam_file_from_directory";
 
 // Test the get bam file from directory
 const INPUT_BAM_FILE_NAMEROOT = "footest"
@@ -727,84 +727,90 @@ const INPUT_BAM_FILE_BASENAME = INPUT_BAM_FILE_NAMEROOT + INPUT_BAM_FILE_NAMEEXT
 const INPUT_OUTPUT_DIRECTORY_LOCATION = "outputs/output-directory"
 
 // When in the top directory
-const INPUT_SHALLOW_LISTING: Directory = {
-    class: "Directory",
-    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
-    listing: [
-        {
-            class: "File",
-            basename: "index.html",
-            nameroot: "index",
-            nameext: ".html",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
-        },
-        {
-            class: "File",
-            basename: INPUT_BAM_FILE_BASENAME,
-            nameroot: INPUT_BAM_FILE_NAMEROOT,
-            nameext: INPUT_BAM_FILE_NAMEEXT,
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}`
-        },
-        {
-            class: "File",
-            basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
-            nameroot: INPUT_BAM_FILE_BASENAME,
-            nameext: ".bai",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
-        },
-        {
-            class: "File",
-            basename: "logs.txt",
-            nameroot: "logs",
-            nameext: ".txt",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/logs.txt`
-        }
-    ]
-}
-
-// When in a nested directory directory
-const INPUT_NESTED_DIRECTORY_NAME = "nested-directory";
-const INPUT_DEEP_LISTING: Directory = {
-    class: "Directory",
-    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
-    listing: [
-        {
-            class: "File",
-            basename: "index.html",
-            nameroot: "index",
-            nameext: ".html",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
-        },
-        {
-            class: "Directory",
-            basename: "nested-directory",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}`,
-            listing: [
+const INPUT_SHALLOW_LISTING: Directory = new Directory(
+    {
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
+        listing: [
+            new File(
                 {
-                    class: "File",
+                    basename: "index.html",
+                    nameroot: "index",
+                    nameext: ".html",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
+                }
+            ),
+            new File(
+                {
                     basename: INPUT_BAM_FILE_BASENAME,
                     nameroot: INPUT_BAM_FILE_NAMEROOT,
                     nameext: INPUT_BAM_FILE_NAMEEXT,
-                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`
-                },
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}`
+                }),
+            new File(
                 {
-                    class: "File",
                     basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
                     nameroot: INPUT_BAM_FILE_BASENAME,
                     nameext: ".bai",
-                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
-                },
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
+                }),
+            new File(
                 {
-                    class: "File",
                     basename: "logs.txt",
                     nameroot: "logs",
                     nameext: ".txt",
-                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/logs.txt`
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/logs.txt`
+                }),
+        ]
+    }
+)
+
+// When in a nested directory directory
+const INPUT_NESTED_DIRECTORY_NAME = "nested-directory";
+
+const INPUT_DEEP_LISTING: Directory = new Directory({
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
+        listing: [
+            new File({
+                basename: "index.html",
+                nameroot: "index",
+                nameext: ".html",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
+            }),
+            new Directory(
+                {
+                    basename: "nested-directory",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}`,
+                    listing: [
+                        new File(
+                            {
+                                basename: INPUT_BAM_FILE_BASENAME,
+                                nameroot: INPUT_BAM_FILE_NAMEROOT,
+                                nameext: INPUT_BAM_FILE_NAMEEXT,
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`
+                            }
+                        ),
+                        new File(
+                            {
+                                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                                nameroot: INPUT_BAM_FILE_BASENAME,
+                                nameext: ".bai",
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
+                            }
+                        ),
+                        new File(
+                            {
+                                basename: "logs.txt",
+                                nameroot: "logs",
+                                nameext: ".txt",
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/logs.txt`
+                            }
+                        )
+                    ]
                 }
-            ]
-        }
-    ]
-}
+            )
+        ]
+    }
+)
 ```
 </details>
 
@@ -819,40 +825,37 @@ We define that accordingly
 <summary>Click to expand!</summary>
 
 ```typescript
-
-const EXPECTED_SHALLOW_LISTING_OUTPUT_BAM_FILE: File = {
-    class: "File",
+const EXPECTED_SHALLOW_LISTING_OUTPUT_BAM_FILE: File = new File({
     basename: INPUT_BAM_FILE_BASENAME,
     nameroot: INPUT_BAM_FILE_NAMEROOT,
     nameext: INPUT_BAM_FILE_NAMEEXT,
     location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}`,
     secondaryFiles: [
-        {
-            class: "File",
-            basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
-            nameroot: INPUT_BAM_FILE_BASENAME,
-            nameext: ".bai",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
-        }
+        new File({
+                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                nameroot: INPUT_BAM_FILE_BASENAME,
+                nameext: ".bai",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
+            }
+        )
     ]
-}
+})
 
-const EXPECTED_DEEP_LISTING_OUTPUT_BAM_FILE: File = {
-    class: "File",
-    basename: INPUT_BAM_FILE_BASENAME,
-    nameroot: INPUT_BAM_FILE_NAMEROOT,
-    nameext: INPUT_BAM_FILE_NAMEEXT,
-    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`,
-    secondaryFiles: [
-        {
-            class: "File",
-            basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
-            nameroot: INPUT_BAM_FILE_BASENAME,
-            nameext: ".bai",
-            location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
-        }
-    ]
-}
+const EXPECTED_DEEP_LISTING_OUTPUT_BAM_FILE: File = new File({
+        basename: INPUT_BAM_FILE_BASENAME,
+        nameroot: INPUT_BAM_FILE_NAMEROOT,
+        nameext: INPUT_BAM_FILE_NAMEEXT,
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`,
+        secondaryFiles: [
+            new File({
+                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                nameroot: INPUT_BAM_FILE_BASENAME,
+                nameext: ".bai",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
+            })
+        ]
+    }
+)
 ```
 
 </details>
@@ -884,6 +887,167 @@ describe('Test Deep Directory Listing', function () {
 });
 ```
 
+#### Final test file
+
+The final test file should look something like this:
+
+<details>
+
+<summary>Click to expand!</summary>
+
+```typescript
+import {Directory} from "cwl-ts-auto"
+import {File} from "cwl-ts-auto"
+
+import {
+    get_bam_file_from_directory
+} from "../get_bam_file_from_directory";
+
+// Test the get bam file from directory
+const INPUT_BAM_FILE_NAMEROOT = "footest"
+const INPUT_BAM_FILE_NAMEEXT = ".bam"
+const INPUT_BAM_FILE_BASENAME = INPUT_BAM_FILE_NAMEROOT + INPUT_BAM_FILE_NAMEEXT
+const INPUT_OUTPUT_DIRECTORY_LOCATION = "outputs/output-directory"
+
+// When in the top directory
+const INPUT_SHALLOW_LISTING: Directory = new Directory(
+    {
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
+        listing: [
+            new File(
+                {
+                    basename: "index.html",
+                    nameroot: "index",
+                    nameext: ".html",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
+                }
+            ),
+            new File(
+                {
+                    basename: INPUT_BAM_FILE_BASENAME,
+                    nameroot: INPUT_BAM_FILE_NAMEROOT,
+                    nameext: INPUT_BAM_FILE_NAMEEXT,
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}`
+                }),
+            new File(
+                {
+                    basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                    nameroot: INPUT_BAM_FILE_BASENAME,
+                    nameext: ".bai",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
+                }),
+            new File(
+                {
+                    basename: "logs.txt",
+                    nameroot: "logs",
+                    nameext: ".txt",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/logs.txt`
+                }),
+        ]
+    }
+)
+
+// When in a nested directory directory
+const INPUT_NESTED_DIRECTORY_NAME = "nested-directory";
+
+const INPUT_DEEP_LISTING: Directory = new Directory({
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}`,
+        listing: [
+            new File({
+                basename: "index.html",
+                nameroot: "index",
+                nameext: ".html",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/index.html`
+            }),
+            new Directory(
+                {
+                    basename: "nested-directory",
+                    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}`,
+                    listing: [
+                        new File(
+                            {
+                                basename: INPUT_BAM_FILE_BASENAME,
+                                nameroot: INPUT_BAM_FILE_NAMEROOT,
+                                nameext: INPUT_BAM_FILE_NAMEEXT,
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`
+                            }
+                        ),
+                        new File(
+                            {
+                                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                                nameroot: INPUT_BAM_FILE_BASENAME,
+                                nameext: ".bai",
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
+                            }
+                        ),
+                        new File(
+                            {
+                                basename: "logs.txt",
+                                nameroot: "logs",
+                                nameext: ".txt",
+                                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/logs.txt`
+                            }
+                        )
+                    ]
+                }
+            )
+        ]
+    }
+)
+
+const EXPECTED_SHALLOW_LISTING_OUTPUT_BAM_FILE: File = new File({
+    basename: INPUT_BAM_FILE_BASENAME,
+    nameroot: INPUT_BAM_FILE_NAMEROOT,
+    nameext: INPUT_BAM_FILE_NAMEEXT,
+    location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}`,
+    secondaryFiles: [
+        new File({
+                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                nameroot: INPUT_BAM_FILE_BASENAME,
+                nameext: ".bai",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_BAM_FILE_BASENAME}.bai`
+            }
+        )
+    ]
+})
+
+const EXPECTED_DEEP_LISTING_OUTPUT_BAM_FILE: File = new File({
+        basename: INPUT_BAM_FILE_BASENAME,
+        nameroot: INPUT_BAM_FILE_NAMEROOT,
+        nameext: INPUT_BAM_FILE_NAMEEXT,
+        location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}`,
+        secondaryFiles: [
+            new File({
+                basename: `${INPUT_BAM_FILE_BASENAME}.bai`,
+                nameroot: INPUT_BAM_FILE_BASENAME,
+                nameext: ".bai",
+                location: `${INPUT_OUTPUT_DIRECTORY_LOCATION}/${INPUT_NESTED_DIRECTORY_NAME}/${INPUT_BAM_FILE_BASENAME}.bai`
+            })
+        ]
+    }
+)
+
+describe('Test Shallow Directory Listing', function () {
+    // Get script path
+    test("Test the get bam file from directory function non-recursively", () => {
+        expect(
+            get_bam_file_from_directory(INPUT_SHALLOW_LISTING, INPUT_BAM_FILE_NAMEROOT)
+        ).toMatchObject(EXPECTED_SHALLOW_LISTING_OUTPUT_BAM_FILE)
+    })
+});
+
+describe('Test Deep Directory Listing', function () {
+    // Get script path
+    test("Test the deep listing function", () => {
+        expect(
+            get_bam_file_from_directory(INPUT_DEEP_LISTING, INPUT_BAM_FILE_NAMEROOT, true)
+        ).toMatchObject(EXPECTED_DEEP_LISTING_OUTPUT_BAM_FILE)
+    })
+});
+```
+
+</details>
+
 ### Running our tests
 
 > Note that the tests run against the compiled javascript file, NOT the typescript file.
@@ -893,8 +1057,6 @@ Your _typescript-expressions_ directory should now look like this:
 
 ```
 [ 512]  ./
-├── [ 512]  node_modules/
-│   └── [5.2K] ...
 ├── [ 512]  tests/
 │   └── [5.2K]  get_bam_file_from_directory.test.ts*
 ├── [3.0K]  get_bam_file_from_directory.js*
@@ -907,7 +1069,7 @@ Your _typescript-expressions_ directory should now look like this:
 Run the following command to run the test suite
 
 ```bash
-npm test
+yarn exec jest
 ```
 
 #### Checking test coverage
@@ -917,7 +1079,7 @@ How much of our function did we actually test?
 We can use the `--coverage` parameter from _jest_ to learn more
 
 ```bash
-npx jest --coverage
+yarn exec jest --coverage
 ```
 
 ## Converting to CWL-compatible JavaScript (.cwljs)
@@ -935,6 +1097,7 @@ sed \
   1d;
   /^exports\.*/d;
   s%//(.*)%/* \1 */%;
+  s%class_%class%;
   s%:\ %:%g;
   ' get_bam_file_from_directory.js > get_bam_file_from_directory.cwljs
 ```
@@ -944,6 +1107,7 @@ Let's go through each of the components separately.
 * `1d` removes the line _use strict;_
 * `/^exports\.*/d;` removes all exports lines i.e _exports.__esModule = true;_
 * `s%//(.*)%/* \1 */%;` converts single line comments (that use the _//_ syntax) to _/*comment*/_ syntax
+* `s%class_%class%;` converts class_ attribute to class, since cwl-ts-auto will use the class_ over class attribute
 * `s%:\ %:%g;` converts ": " to ":" since CWL will otherwise interpret ": " as a yaml key  
 
 ## Import our CWLJS into the CWL expression
@@ -990,7 +1154,7 @@ touch inputs-test/foo.bam.bai
 Run the cwl expression
 
 ```bash
-cwltool get-bam_file-from-directory__1.0.2.cwl --input-dir inputs-test --bam_nameroot foo
+cwltool get-bam_file-from-directory__1.0.2.cwl --input_dir inputs-test --bam_nameroot foo
 ```
 
 
@@ -998,6 +1162,6 @@ cwltool get-bam_file-from-directory__1.0.2.cwl --input-dir inputs-test --bam_nam
 [typescript]: https://www.typescriptlang.org
 [vscode]: https://code.visualstudio.com
 [webstorm]: https://www.jetbrains.com/webstorm
-[rabix_cwl_ts_repo]: https://github.com/rabix/cwl-ts
+[cwl_ts_auto]: https://github.com/common-workflow-lab/cwl-ts-auto
 [npm_install]: https://www.npmjs.com/package/npm
 [ts_jest]: https://kulshekhar.github.io/ts-jest/docs/
