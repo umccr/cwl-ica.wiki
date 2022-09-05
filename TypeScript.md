@@ -11,8 +11,7 @@ CWL supports JavaScript expressions, so why not write them in TypeScript?
     - [Setting the inputs](#setting-the-inputs)
     - [Setting the outputs](#setting-the-outputs)
     - [Set the expression](#set-the-expression)
-  - [Initialising the TypeScript directory](#initialising-the-typescript-directory)
-- [Initialise the yarn directory](#initialise-the-yarn-directory)
+- [Initialising the TypeScript directory with Yarn](#initialising-the-typescript-directory-with-yarn)
 - [Create the tsconfig json](#create-the-tsconfig-json)
   - [Edit the tsconfig json](#edit-the-tsconfig-json)
 - [Create the test config](#create-the-test-config)
@@ -191,7 +190,7 @@ expression: >-
 
 We will then write the function _get_bam_file_from_directory_ in the next steps in TypeScript.  
 
-### Initialising the TypeScript directory
+## Initialising the TypeScript directory with Yarn
 
 Head to the directory containing the CWL expression we've just added in the previous step.   
  
@@ -204,8 +203,6 @@ This step aims
 mkdir typescript-expressions
 cd typescript-expressions
 ```
-
-## Initialise the yarn directory
 
 We now initialise the yarn directory and install
 all of our requirements
