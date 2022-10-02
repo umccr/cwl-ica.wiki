@@ -61,33 +61,11 @@ conda activate cwl-ica
 
 You will need to **also** clone this repo to your computer:  
 
-If you are a member of the UMCCR GitHub organisation use one of the following options:  
+If you are a member of the UMCCR GitHub organisation, please run the following:
 
-1. Cloning the entire repo (simple)
 ```shell
 # Subout the umccr repository for your own in the case of forking
 git clone git@github.com:umccr/cwl-ica.git
-```
-
-2. Using a sparse checkout (recommended)
-> Requires Git 2.25 or higher
-
-A sparse checkout means that only the directories of interest are cloned.  
-No source files or GH Actions files are cloned.
-```shell
-git clone \
-  --no-checkout \
-  git@github.com:umccr/cwl-ica.git 
-( 
-  cd cwl-ica
-  git sparse-checkout init --cone
-  git sparse-checkout set \
-    config/ \
-    schemas/ \
-    expressions/ \
-    tools/ \
-    workflows/
-)
 ```
 
 You will now need to run the configuration command so that your conda environment knows where your local clone of `cwl-ica` repo is:
