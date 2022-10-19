@@ -418,5 +418,5 @@ I would highly recommend checking out the ['Stories' section][stories] for appli
 [contributions]: Contributions
 [stories]: Stories
 [tools]: https://github.com/umccr/cwl-ica/tree/main/tools/
-[releases]: https://github.com/umccr/cwl-ica/releases
+[releases]: https://github.com/umccr/cwl-ica-cli/releases
 [ica_ica_lazy]: https://github.com/umccr/ica-ica-lazy
