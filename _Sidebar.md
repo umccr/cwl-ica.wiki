@@ -5,5 +5,6 @@
 - [Best Practises](Best_Practises)
 - [Configure](Configure)
 - [TypeScript in CWL](TypeScript)
+- [ICAv2](ICAv2)
 - Developer
   - [GitHub Actions](GitHub_Actions)
