@@ -3,6 +3,25 @@
 > A few tools released in 1.3  for quickly deploying and launching a workflow to ICAv2 
 > Some of these tools will be migrated to other packages in the future
 
+- [Some housekeeping](#some-housekeeping)
+  - [Tracking v2 workflow](#tracking-v2-workflow)
+  - [Workflow deployment](#workflow-deployment)
+  - [Launching workflow runs](#launching-workflow-runs)
+  - [Nomenclature](#nomenclature)
+- [Zipping up a workflow](#zipping-up-a-workflow)
+- [Deploying a workflow](#deploying-a-workflow)
+- [Launching a workflow](#launching-a-workflow)
+  - [Once upon a time](#once-upon-a-time)
+  - [Introducing cwl-ica icav2-launch-pipeline-analysis](#introducing-cwl-ica-icav2-launch-pipeline-analysis)
+  - [What's in the launch.json?](#whats-in-the-launchjson)
+    - [Specfifying inputs](#specfifying-inputs)
+    - [Specifying engine parameters](#specifying-engine-parameters)
+    - [A (not very) short note on cwl overrides](#a-not-very-short-note-on-cwl-overrides)
+    - [Putting it all together](#putting-it-all-together)
+- [Viewing our workflow](#viewing-our-workflow)
+- [Finding our data outputs](#finding-our-data-outputs)
+- [Debugging our workflows](#debugging-our-workflows)
+
 ## Some housekeeping
 
 ### Tracking v2 workflow
@@ -166,16 +185,16 @@ Which looks similar to the command below
 
 ```
  cwl-ica icav2-launch-pipeline-analysis \
-  --input-json input.json \
+  --launch-json launch.json \
   --pipeline-code tabix-workflow__0_2_6--20221022144201--c4362c6840d00788d7fc14af955d3601 \
   --project-name playground_v2
 ```
 
 Simple! This will output the user reference and analysis id
 
-### What's in the input.json?
+### What's in the launch.json?
 
-The input.json requires three main inputs
+The launch.json requires three main inputs
 
 * A 'user_reference'  (the 'name' of the analysis)
 * An 'input' section, very similar to what we had with ICAv1 input jsons for WES 
@@ -253,7 +272,7 @@ would be `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bcl_convert_run_step`
 
 #### Putting it all together
 
-Here is the input json used to launch the tabix pipeline analyses
+Here is the launch json used to launch the tabix pipeline analyses
 
 ```json
 {
@@ -313,10 +332,162 @@ We can also see the outputs under the _Output Json_ and _Output Files_ pane in t
 
 Outputs can be found under `<output_parent_folder_path>/<pipeline-code>-<analysis-id>`
 
-## Debugging our workflows :construction:
+## Debugging our workflows 
 
-Under Logs -> Show Technical Steps -> Pipeline Runner -> Pipeline Runner.0 -> Stderr we can take the full output from `cwltool --debug`.  
+We can also use the cwl-ica to debug our workflows, which saves us having to navigate the UI.  
 
-This can be particularly useful if our workflow has failed or did not give us the outputs we were expecting.  
+For example 
 
-We can also get the steps from the API, there's more to come in this space.  
+```bash
+cwl-ica icav2-list-analysis-steps \
+  --project-name playground_v2 \
+  --analysis-id 4caa991e-9d9a-44ee-8a8c-fe5f0e012d7d
+```
+
+Gives us the list of steps for an analysis
+
+<details>
+
+<summary>Click to expand!</summary>
+
+```json
+[
+  {
+    "name": "get-file-from-directory--1.0.1",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:00:49Z",
+    "start_date": "2022-10-24T06:00:50Z",
+    "end_date": "2022-10-24T06:00:51Z"
+  },
+  {
+    "name": "create_dummy_directory_step",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:00:55Z",
+    "start_date": "2022-10-24T06:01:03Z",
+    "end_date": "2022-10-24T06:01:03Z"
+  },
+  {
+    "name": "create_dummy_file_step",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:00:55Z",
+    "start_date": "2022-10-24T06:01:04Z",
+    "end_date": "2022-10-24T06:01:04Z"
+  },
+  {
+    "name": "parse-samplesheet--2.0.0--4.0.3",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:01:05Z",
+    "start_date": "2022-10-24T06:01:06Z",
+    "end_date": "2022-10-24T06:01:06Z"
+  },
+  {
+    "name": "parse-bclconvert-run-configuration-object--2.0.0--4.0.3",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:01:07Z",
+    "start_date": "2022-10-24T06:01:07Z",
+    "end_date": "2022-10-24T06:01:07Z"
+  },
+  {
+    "name": "bcl_convert_samplesheet_check_step",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:01:10Z",
+    "start_date": "2022-10-24T06:06:41Z",
+    "end_date": "2022-10-24T06:06:42Z"
+  },
+  {
+    "name": "interop_qc_step",
+    "status": "DONE",
+    "queue_date": "2022-10-24T06:01:16Z",
+    "start_date": "2022-10-24T06:07:04Z",
+    "end_date": "2022-10-24T06:09:26Z"
+  },
+  {
+    "name": "bcl_convert_run_step",
+    "status": "FAILED",
+    "queue_date": "2022-10-24T06:07:15Z",
+    "start_date": "2022-10-24T06:09:34Z",
+    "end_date": "2022-10-24T06:17:58Z"
+  }
+]
+```
+
+</details>
+
+
+We can see that this workflow failed at the bclconvert_run_step.  
+
+Let's see if we can get some logs from this, 
+we can run the icav2-get-analysis-step-logs subcommand to view the stderr of this step
+
+```bash
+cwl-ica icav2-get-analysis-step-logs \
+  --project-name playground_v2 \
+  --analysis-id 4caa991e-9d9a-44ee-8a8c-fe5f0e012d7d \
+  --step-name bcl_convert_run_step \
+  --stderr
+```
+
+Which yields
+
+<details>
+
+<summary>Click to expand!</summary>
+
+```
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Challenge get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Challenge get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Challenge get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+LICENSE_MSG| Challenge timeout after 180 seconds
+Assertion failed in /data/jenkins/workspace/dragen_release_4.0/src/host/dragen_api/license/license_manager.cpp line 5078 -- false -- Challenge expired, HW is now locked
+Dumping diagnostics....
+DRAGEN replay file saved to 170612_A00181_0011_AH2JK7DMXX_converted/dragen_replay_1666591982482_17.json
+DRAGEN registers saved to 170612_A00181_0011_AH2JK7DMXX_converted/dragen_info_1666591982482_17.log
+Hang diagnostic saved to 170612_A00181_0011_AH2JK7DMXX_converted/hang_diag_1666591982482_17.txt
+pstack saved to 170612_A00181_0011_AH2JK7DMXX_converted/pstack_1666591983076_17.log
+
+Fatal exception: Assertion failed in /data/jenkins/workspace/dragen_release_4.0/src/host/dragen_api/license/license_manager.cpp line 5078 -- false -- Challenge expired, HW is now locked
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Close session get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Close session get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+Timeout waiting on reply from server http://169.254.169.254/latest/dynamic/instance-identity/document
+LICENSE_MSG| Close session get token error: Get instance ID failed (Unable to retrieve AWS identity document)
+
+Fatal error: Assertion failed in /data/jenkins/workspace/dragen_release_4.0/src/host/dragen_api/license/license_manager.cpp line 5078 -- false -- Challenge expired, HW is now locked
+
+***************************************************************************************
+Please run sosreport to collect diagnostic and configuration information:
+
+   sudo sosreport --batch
+
+This requires root privileges and may take several minutes to execute.  When completed,
+sosreport generates a compressed file in /tmp or /var/tmp.  The location of this file
+is given in the script output.  For example:
+
+  Your sosreport has been generated and saved in:
+    /tmp/sosreport-hostname.companyname.com-20160526151939.tar.xz
+
+Please send this report to your Illumina support representative.
+***************************************************************************************
+
+Aborting the application - it may take several minutes to dump the core file
+FATAL: Caught signal Aborted (6)
+
+Resetting the DRAGEN Bio-IT processor and stopping all software threads
+run_bclconvert.sh: line 34:    17 Aborted                 (core dumped) /opt/edico/bin/dragen -v --logging-to-output-dir=true --bcl-conversion-only true "${@}"
+```
+
+</details>
+
+We can also collect the entire cwltool stderr outputs with the following command
+
+```bash
+cwl-ica icav2-get-analysis-step-logs \
+  --project-name playground_v2 \
+  --analysis-id 4caa991e-9d9a-44ee-8a8c-fe5f0e012d7d \
+  --step-name "cwltool" \
+  --stderr > cwtool.stderr.txt
+```
