@@ -97,7 +97,7 @@ $ yarn --version
 
 ## Exercise 1: Create a CWL expression 'get bam file from directory' using TypeScript
 
-> The full output of this exercise can be seen at `expressions/get-bam-file-from-directory/1.0.1`
+> The full output of this exercise can be seen with the existing expression at `expressions/get-bam-file-from-directory/1.0.1`
 
 ### Aims
 * Create a CWL expression that can collect a bam file from a directory given a directory and the name of the bam file. 
@@ -111,7 +111,7 @@ $ yarn --version
 ```bash
 cwl-ica create-expression-from-template \
   --expression-name get-bam-file-from-directory \
-  --expression-version 1.0.1 \
+  --expression-version 1.0.2 \
   --username "${CWL_ICA_DEFAULT_USER}"
 ```
 
@@ -288,7 +288,7 @@ We should see that a blank file already exists under _tests/_ with this naming c
 > Note, please don't copy / paste, please type this out in your IDE (like webstorm) and watch the hints / magic unfold
 > To assist with your IDE set up, please consult the [IDE section][ide_section] at the bottom of this readme.
 
-Inside the typescript-expressions directory, should exist a file called _get-bam-file-from-directory__1.0.1.ts_. We'll be editing it as part of this exercise.
+Inside the typescript-expressions directory, should exist a blank file called _get-bam-file-from-directory__1.0.2.ts_.
 
 #### Typescript imports
  
