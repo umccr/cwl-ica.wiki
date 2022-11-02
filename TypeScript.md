@@ -111,7 +111,7 @@ $ yarn --version
 ```bash
 cwl-ica create-expression-from-template \
   --expression-name get-bam-file-from-directory \
-  --expression-version 1.0.2 \
+  --expression-version 1.0.1 \
   --username "${CWL_ICA_DEFAULT_USER}"
 ```
 
