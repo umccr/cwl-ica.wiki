@@ -115,7 +115,7 @@ cwl-ica create-expression-from-template \
   --username "${CWL_ICA_DEFAULT_USER}"
 ```
 
-This should yield a file at _expressions/get-bam-file-from-directory/1.0.1_ with the following contents:
+This should yield a file at _expressions/get-bam-file-from-directory/1.0.2_ with the following contents:
 
 ##### Empty Expression Contents
 <details>
@@ -217,7 +217,7 @@ We create our directory adjacent to the expression file with the following comma
 
 ```bash
 cwl-ica append-typescript-directory-to-cwl-expression-tool \
-  --expression-path expressions/get-bam-file-from-directory/1.0.1/get-bam-file-from-directory__1.0.1.cwl
+  --expression-path expressions/get-bam-file-from-directory/1.0.2/get-bam-file-from-directory__1.0.2.cwl
 ```
 
 **Manual**
@@ -226,11 +226,11 @@ We can use the `initialise_typescript_expression_directory.sh` shell script in t
 An example of the invocation may be 
 ```bash
 initialise_typescript_expression_directory.sh \
-  --typescript-expression-dir expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/ \
+  --typescript-expression-dir expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/ \
   --package-name "get-bam-file-from-directory"
 ```
 
-Both of these options run the following commands inside `expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/` 
+Both of these options run the following commands inside `expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/` 
 
 ```shell
 # Initialise directory
@@ -714,14 +714,14 @@ Non cwl-ica cli users can use the `validate_typescript_expressions_directory.sh`
 
 ```bash
 cwl-ica typescript-expression-validate \
-  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/"
+  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/"
 # OR
 validate_typescript_expressions_directory.sh \
-  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/" \
+  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/" \
   --cwlify-js-code
 ```
 
-This should create a file called _get_bam_file_from_directory__1.0.1.js_.  
+This should create a file called _get_bam_file_from_directory__1.0.2.js_.  
 
 Note all of our typing is gone, our _const_ and _let_ declarations have all been converted to _var_.  
 The TypeScript for loops have also been converted to simpler iterables.  
@@ -735,7 +735,7 @@ If you haven't done so already, I recommend overriding the cwljs file type as Ja
 
 > Note: Please don't copy and paste, just watch the magic happen as you type!
 
-Inside the _tests_ folder there should be a file called _get_bam_file_from_directory__1.0.1.test.ts_,
+Inside the _tests_ folder there should be a file called _get_bam_file_from_directory__1.0.2.test.ts_,
 that magically passed in the previous step.  
 
 The _.test.ts_ suffix is important for jest to know which files to read.  
@@ -750,7 +750,7 @@ import {
     FileProperties as IFile
 } from "cwl-ts-auto";
 
-import {get_bam_file_from_directory} from "../get-bam-file-from-directory__1.0.1";
+import {get_bam_file_from_directory} from "../get-bam-file-from-directory__1.0.2";
 ```
 
 #### Setting our inputs for our test file
@@ -922,7 +922,7 @@ import {
     FileProperties as IFile
 } from "cwl-ts-auto";
 
-import {get_bam_file_from_directory} from "../get-bam-file-from-directory__1.0.1";
+import {get_bam_file_from_directory} from "../get-bam-file-from-directory__1.0.2";
 
 // Test the get bam file from directory
 const INPUT_BAM_FILE_NAMEROOT = "footest"
@@ -1048,10 +1048,10 @@ We re-run the validation scripts above, this will take a minute or so.
 
 ```bash
 cwl-ica typescript-expression-validate \
-  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/"
+  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/"
 # OR
 validate_typescript_expressions_directory.sh \
-  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.1/typescript-expressions/" \
+  --typescript-expression-dir "expressions/get-bam-file-from-directory/1.0.2/typescript-expressions/" \
   --cwlify-js-code
 ```
 
