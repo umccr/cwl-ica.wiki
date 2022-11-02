@@ -111,7 +111,7 @@ $ yarn --version
 ```bash
 cwl-ica create-expression-from-template \
   --expression-name get-bam-file-from-directory \
-  --expression-version 1.0.2 \
+  --expression-version 1.0.1 \
   --username "${CWL_ICA_DEFAULT_USER}"
 ```
 
@@ -286,7 +286,9 @@ We should see that a blank file already exists under _tests/_ with this naming c
 ### Creating the TypeScript file
 
 > Note, please don't copy / paste, please type this out in your IDE (like webstorm) and watch the hints / magic unfold
-> To assist with your IDE set up, please consult the [IDE section][ide_section] at the bottom of this readme
+> To assist with your IDE set up, please consult the [IDE section][ide_section] at the bottom of this readme.
+
+Inside the typescript-expressions directory, should exist a file called _get-bam-file-from-directory__1.0.1.ts_. We'll be editing it as part of this exercise.
 
 #### Typescript imports
  
@@ -702,8 +704,6 @@ export function get_bam_file_from_directory(input_dir: IDirectory, bam_nameroot:
 ### Compile the typescript
 
 We use the tsc function to compile our code to JavaScript.
-
-But since we're inside an isolated 
 
 Since we have a cleaned directory we use the `cwl-ica typescript-expression-validate` command to
 temporarily populate install the _package.json_ requirements, convert the typescript into javascript, run the test suite and 
