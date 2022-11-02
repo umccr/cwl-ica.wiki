@@ -1136,7 +1136,7 @@ cwltool get-bam_file-from-directory__1.0.2.cwl --input_dir inputs-test --bam_nam
 
 > This is still a work in progress but I will share what I have so far.
 
-### Step 1: Install yarn into a virtualenv / conda env
+#### Step 1: Install yarn into a virtualenv / conda env
 
 For cwl-ica users, just make sure your conda env is up to date and re-run the _install.sh_ script in the [cwl-ica cli repo][cwl_ica_cli].
 
@@ -1150,7 +1150,7 @@ For non cwl-ica users, this install.sh script performs the following tasks on th
 6. Instead installs yarn via npm
 7. Installs pnpm via npm
 
-### Step 2: Add a package.json to the top of your git repo 
+#### Step 2: Add a package.json to the top of your git repo 
 > This is CWL_ICA_REPO_PATH for cwl-ica users
 
 The package.json should have the following contents
@@ -1170,7 +1170,7 @@ The package.json should have the following contents
 }
 ```
 
-### Step 3: Run yarn install at the top of your repo
+#### Step 3: Run yarn install at the top of your repo
 
 ```
 yarn install
@@ -1178,20 +1178,30 @@ yarn install
 
 This will create a few files under _.yarn_, please ensure that this is ignored by git.   
 
-### Step 4: Create a project in Webstorm
+### WebStorm Users
+
+VSCode users should head to the [vscode section][vscode_section]
+
+#### Step 4: Create a project in Webstorm
 
 This is ideally NOT in the same directory, saves having an extra .idea file in the directory.  
 I usually place mine in the default WebStormProjects in documents.  
 
-### Step 5: Configure Webstorm
+#### Step 5: Configure Webstorm
 
 Configure Webstorm - make sure to click _Apply_ after changing your settings!
 
-#### Set directories
+##### Step 6: Set directories
 
 Set the only content root to the top of your git repo
 
 ![img.png](images/webstorm_directories.png)
+
+#### Step 7: Confirm Webstorm is working correctly
+
+You should see the autocompletion of variable my_file similar to below
+
+![webstorm_confirm_working_correctly][webstorm_confirm_working_correctly]
 
 #### Set JavaScript version
 
@@ -1218,6 +1228,44 @@ But set TypeScript to _yarn:package.json:typescript_.
 Then give webstorm a big all-mighty refresh by going _File -> Invalidate Caches_ and ensuring that the 
 _Clear file system cache and Local History_ is checked.  
 
+### VSCode Users
+
+#### Step 4: Using npm to install dev requirements
+
+Unfortunately, much of the yarn work comes unstuck for VSCode users,  
+hopefully this is just a temporary thing, for now you will need to let loose on node modules in the top of your directory
+
+In the CLI use npm to install all the required items (and their dependencies) at the top of your cwl-ica repo.
+
+```
+npm install
+```
+
+Please ensure 'node_modules' is added to your _.gitignore_ file.  
+
+#### Step 5: VSCode npm package manager settings
+
+In VSCode to Settings -> Extensions -> Workspace -> Npm
+
+Ensure that Package Manager is set to yarn
+
+![vscode_set_npm][vscode_set_npm]
+
+#### Step 6: VSCode TypeScript Auto Type Acquisition 
+
+In VSCode to Settings -> Extensions -> Workspace -> TypeScript
+
+Use npm for TypeScript Auto Type Acquisition
+
+![vscode_set_typescript][vscode_set_typescript]
+
+#### Step 7: Confirm VSCode is working correctly
+
+Create a new file foo.ts in the top directory and see if the autocompletion for the variable _my_file_ is working.  
+
+![vscode_confirm_working_correctly][vscode_confirm_working_correctly]
+
+
 
 [cwl_ica]: https://github.com/umccr/cwl-ica
 [cwl_ica_cli]: https://github.com/umccr/cwl-ica-cli
@@ -1229,3 +1277,8 @@ _Clear file system cache and Local History_ is checked.
 [cwl_ts_auto]: https://github.com/common-workflow-lab/cwl-ts-auto
 [npm_install]: https://www.npmjs.com/package/npm
 [ts_jest]: https://kulshekhar.github.io/ts-jest/docs/
+[vscode_section]: vscode-users
+[vscode_set_npm]: images/vscode_set_npm.png
+[vscode_set_typescript]: images/vscode_set_typescript.png
+[vscode_confirm_working_correctly]: images/vscode_confirm_working_correctly.gif
+[webstorm_confirm_working_correctly]: images/webstorm_confirm_working_correctly.gif
