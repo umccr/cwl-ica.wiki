@@ -800,7 +800,7 @@ const INPUT_SHALLOW_LISTING: IDirectory = {
     ]
 }
 
-// When in a nested directory directory
+// When in a nested directory
 const INPUT_NESTED_DIRECTORY_NAME = "nested-directory";
 const INPUT_DEEP_LISTING: IDirectory = {
     class_: Directory_class.DIRECTORY,
