@@ -268,7 +268,7 @@ For example, to override the container of the tabix step, our engine parameters 
 ```
 
 For more complex beasts, such as the bclconvert-with-qc-pipeline, the overrides key for the bclconvert run step 
-would be `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bcl_convert_run_step`.  
+would be `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bclconvert--4.0.3/bcl_convert_run_step`.  
 
 #### Putting it all together
 
