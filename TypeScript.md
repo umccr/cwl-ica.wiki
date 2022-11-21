@@ -36,6 +36,8 @@ CWL supports JavaScript expressions, so why not write them in TypeScript?
 - [Import our CWLJS into the CWL expression](#import-our-cwljs-into-the-cwl-expression)
 - [Deep listing updates](#deep-listing-updates)
 - [Test in cwl](#test-in-cwl)
+- [CWL-TS-AUTO alternatives](#cwl-ts-auto-alternatives)
+  - [Rabix CWLTS](#rabix-cwlts)
 - [Configuring your IDE :construction:](#configuring-your-ide-construction)
     - [Step 1: Install yarn into a virtualenv / conda env](#step-1-install-yarn-into-a-virtualenv--conda-env)
     - [Step 2: Add a package.json to the top of your git repo](#step-2-add-a-packagejson-to-the-top-of-your-git-repo)
@@ -1139,13 +1141,45 @@ Run the cwl expression
 cwltool get-bam_file-from-directory__1.0.2.cwl --input_dir inputs-test --bam_nameroot foo
 ```
 
+## CWL-TS-AUTO alternatives
+
+### Rabix CWLTS
+
+> Source code: [rabix/cwl-ts][rabix_cwlts]
+
+I find this one easier to use over cwl-ts-auto for the following reasons:
+
+* files and directories are already set as interfaces
+* _class_ attribute exists for files and directories rather than needing to use _class__
+* _class_ attribute is a string rather than an attribute of _File_class.FILE_
+* Nested listing is supported
+* Less sed 'magic' is required to convert from js to cwljs when using rabix-cwlts over cwl-ts-auto
+
+I hope these features are soon available in the cwl-ts-auto repository.
+
+To get started with the rabix-cwlts module have created an example under [expressions/get-bam-file-from-directory/1.0.1-rabix][get_bam_file_from_directory_rabix] to showcase the rabix-cwlts repo.  
+
+You will need to also perform the following steps.  
+
+Run the following code under the top directory / CWL_ICA_REPO_PATH
+```
+yarn add cwlts --dev
+```
+
+You should expect to see the _package.json_ and _yarn.lock_ files have been updated.
+
+After creating the typescript expression directory with `cwl-ica append-typescript-expression-to-cwl-expression-tool` you will
+need to also run `yarn add cwlts --dev` in this directory. Again, you should expect to see updates in the _package.json_ and _yarn.lock_ files in your typescript-expression directory.  
+
+If a node_modules directory is created under your typescript-expression directory, please feel free to remove it.  
+
 ## Configuring your IDE :construction:
 
 > This is still a work in progress but I will share what I have so far.
 
 #### Step 1: Install yarn into a virtualenv / conda env
 
-For cwl-ica users, just make sure your conda env is up to date and re-run the _install.sh_ script in the [cwl-ica cli repo][cwl_ica_cli].
+For cwl-ica users, just make sure your conda env is up-to-date and re-run the _install.sh_ script in the [cwl-ica cli repo][cwl_ica_cli].
 
 For non cwl-ica users, this install.sh script performs the following tasks on the cwl-ica conda repo.  
 
@@ -1284,6 +1318,8 @@ Create a new file foo.ts in the top directory and see if the autocompletion for 
 [cwl_ts_auto]: https://github.com/common-workflow-lab/cwl-ts-auto
 [npm_install]: https://www.npmjs.com/package/npm
 [ts_jest]: https://kulshekhar.github.io/ts-jest/docs/
+[rabix_cwlts]: https://github.com/rabix/cwl-ts
+[get_bam_file_from_directory_rabix]: https://github.com/umccr/cwl-ica/tree/main/expressions/get-bam-file-from-directory/1.0.1-rabix
 [vscode_section]: vscode-users
 [vscode_set_npm]: images/vscode_set_npm.png
 [vscode_set_typescript]: images/vscode_set_typescript.png
