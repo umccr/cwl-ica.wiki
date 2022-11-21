@@ -268,7 +268,13 @@ For example, to override the container of the tabix step, our engine parameters 
 ```
 
 For more complex beasts, such as the bclconvert-with-qc-pipeline, the overrides key for the bclconvert run step 
-would be `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bcl_convert_run_step`.  
+would be `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bclconvert--4.0.3/bcl_convert_run_step`.  
+
+However as noted in [this github issue](https://github.com/common-workflow-language/cwltool/issues/1754) there appears to be a discrepancy between the current cwltool version used on ICAv2 (3.0.20201203173111) and the current cwltool version (3.1.20221018083734).  
+
+For 3.0.20201203173111, if the workflow that invokes the step is a subworkflow, then drop the ID and just place the name of the step after the _#_. 
+
+So `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bclconvert--4.0.3/bcl_convert_run_step` becomes `workflows/bclconvert/4.0.3/bclconvert__4.0.3.cwl#bcl_convert_run_step`.  
 
 #### Putting it all together
 
