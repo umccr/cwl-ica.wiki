@@ -57,6 +57,12 @@ You will need to activate this environment with the following command:
 conda activate cwl-ica
 ```
 
+### Troubleshooting installation
+
+> nothing provides requested nodejs >=18
+
+You may need to add conda-forge to your channels with `conda config --append channels conda-forge`
+
 ## Configuration
 
 You will need to **also** clone this repo to your computer:  
