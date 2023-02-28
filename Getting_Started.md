@@ -415,6 +415,19 @@ Tasks switch hands from time to time, how does one update a tool to show the con
 
 You can use `cwl-ica add-maintainer-to-tool` to add a maintainer attribute to a tool, `cwl-ica add-maintainer-to-workflow` also exists for adding maintainers to a workflow.
 
+## Pre-commit hooks
+
+cwl-ica uses [pre-commit hooks](https://pre-commit.com/) to ensure that yaml configuration files are not corrupted (i.e by a merge conflict).  
+
+To install pre-commit checkout [https://pre-commit.com/](https://pre-commit.com/).  
+
+> Note you should install pre-commit globally to ensure Git clients such as [GitKraken](https://www.gitkraken.com/) have `pre-commit` in their path.  
+
+Then run `pre-commit install` in the cwl-ica directory.  
+
+Next time a commit occurs on your local machine, pre-commit will first check all of the config files are valid YAML files. 
+
+
 ## Further reading
 
 I would highly recommend checking out the ['Stories' section][stories] for applications of cwl-ica in conjunction with ['ica-ica-lazy'][ica_ica_lazy].
