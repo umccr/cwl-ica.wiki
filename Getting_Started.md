@@ -1,6 +1,7 @@
 # Getting Started <!-- omit in toc -->
 
 - [Installation](#installation)
+  - [Troubleshooting installation](#troubleshooting-installation)
 - [Configuration](#configuration)
 - [Add your username](#add-your-username)
 - [Configure a tenant](#configure-a-tenant)
@@ -12,7 +13,6 @@
 - [Building your first workflow](#building-your-first-workflow)
 - [Registering your workflow](#registering-your-workflow)
 - [Syncing your tools / workflows with ICA.](#syncing-your-tools--workflows-with-ica)
-- [Committing files to the repo](#committing-files-to-the-repo)
 - [Show others how to run your workflow / tool](#show-others-how-to-run-your-workflow--tool)
 - [Running a workflow through ICA](#running-a-workflow-through-ica)
 - [Optimising your workflow](#optimising-your-workflow)
@@ -22,6 +22,8 @@
   - [Adding a category to a tool or workflow](#adding-a-category-to-a-tool-or-workflow)
   - [Manually running the GitHub Actions Sync Tools and Workflows step](#manually-running-the-github-actions-sync-tools-and-workflows-step)
 - [Acknowledging a contributor / maintainer of a tool or workflow](#acknowledging-a-contributor--maintainer-of-a-tool-or-workflow)
+- [Pre-commit hooks](#pre-commit-hooks)
+- [Further reading](#further-reading)
 
 ## Installation
 
@@ -298,30 +300,6 @@ a new version suffix based on the git commit of the latest commit to the branch.
 It is recommended the workflow has been first been fully tested in a non-production project first prior to creating a pull-request.
 
 See below on how to manually trigger the GitHub Actions command if it fails the first time.  
-
-## Committing files to the repo
-
-Yamls are precious creatures, make sure that you don't upload an invalid yaml under `config/` to the git repo.  
-One of the best ways to make sure you avoid this is by running a 'pre-commit' git hook.  
-
-You can place the following lines under `${CWL_ICA_REPO_PATH}/.git/hooks/pre-commit`,
-now when you run 'git commit', your config files will now be automatically validated before each commit. 
-
-```bash
-#!/usr/bin/env bash
-
-: '
-Ensure that the configuration files are legit before committing
-'
-
-# Fail on non-zero exit code
-set -euo pipefail
-
-# Run validate yamls subcommand
-conda run \
-  --name 'cwl-ica' \
-  cwl-ica validate-config-yamls
-```
 
 
 ## Show others how to run your workflow / tool
