@@ -24,7 +24,7 @@ CWL supports JavaScript expressions, so why not write them in TypeScript?
     - [Assign secondary files and return](#assign-secondary-files-and-return)
     - [Final output](#final-output)
     - [Advanced - Find the bam file recursively](#advanced---find-the-bam-file-recursively)
-  - [Compile the typescript](#compile-the-typescript)
+  - [Transpile TypeScript to JavaScript](#transpile-typescript-to-javascript)
   - [Build the test suite](#build-the-test-suite)
     - [Setting our inputs for our test file](#setting-our-inputs-for-our-test-file)
     - [Add in the expected outputs](#add-in-the-expected-outputs)
@@ -59,17 +59,17 @@ CWL supports JavaScript expressions, so why not write them in TypeScript?
 
 ## Why TypeScript
 
-[TypeScript][typescript] is like JavaScript but with type support. 
+[TypeScript][typescript] is like JavaScript but with support for types. This means that TypeScript can highlight potential errors in your code before running it, reducing the chance of bugs. 
 
-TypeScript is well support with a large community making it an easy language to learn, and find the right answers
-to your problems. 
+TypeScript has a lot of support with a large community making it an easy language to learn, and find the right answers
+to your problems via forums such as [StackOverflow][stack_overflow_typescript]
 
-TypeScript can "transpile" to ES5.1 which guarantees CWL compatability. 
+TypeScript can "transpile" to JS ES5.1 which greatly increases CWL compatability. 
 
 Using an IDE such as [VSCode][vscode] or [Webstorm][webstorm] can ensure that code errors are picked up quickly at
 create and compilation time, rather than at run time.
 
-We can also use the auto-generated [cwl-ts-auto][cwl_ts_auto] to generate much of the code for us.
+We can use the auto-generated [cwl-ts-auto][cwl_ts_auto] or [rabix-cwlts][rabix_cwlts] to generate much of the code for us.
 
 ## Package Management with Yarn
 
@@ -218,7 +218,7 @@ Head to the directory containing the CWL expression we've just added in the prev
 This step aims to:  
 
 * Initialise the tsconfig file (and edit the compiler options)
-* Ensure node types are installed
+* Ensure npm modules are installed
 
 **Via cwl-ica cli**
 
@@ -231,7 +231,7 @@ cwl-ica append-typescript-directory-to-cwl-expression-tool \
 
 **Manual**
 
-We can use the `initialise_typescript_expression_directory.sh` shell script in the [cwl-ica cli bin directory][cwl_ica_bin_dir].   
+We can use the `initialise_typescript_expression_directory.sh` shell script in the [cwl-ica cli bin directory][cwl_ica_cli_bin_dir].   
 An example of the invocation may be 
 ```bash
 initialise_typescript_expression_directory.sh \
@@ -261,25 +261,28 @@ yarn add --dev \
   ts-jest \
   jest \
   cwl-ts-auto \
+  cwlts \
   @types/jest
 ```
 
 The requirement source pages are linked below:
 * [ts-jest][ts_jest]
 * [cwl-ts-auto][cwl_ts_auto]
+* [cwlts][rabix_cwlts]
 
 I recommend ignoring the following patterns in your git repo
 
 * `.yarn/`
 * `.yarnrc.yml`
 * `.pnp*`
+* `node_modules/`
 
 By providing a _yarn.lock_ and _package.json_ file adjacent to our typescript expression, we ensure that the next developer is
 able to reproduce our efforts. These should remain committed / version controlled in your repository.     
 
 ### Observing the tsconfig json
 
-Inside the typescript-expressions directory, should exist a file called _tsconfig.json_.
+Inside the typescript-expressions directory, there should exist a file called _tsconfig.json_.
 
 This tells TypeScript to transpile to es5.
 
@@ -322,6 +325,20 @@ export function get_bam_file_from_directory(input_dir: IDirectory, bam_nameroot:
     
 }
 ```
+
+The input_dir is of type IDirectory, meaning it should adhere to the object construct
+
+```json
+{
+  "class": "Directory",
+  "basename": "<string>",
+  "location": "<...>"
+}
+```
+
+While _bam_nameroot_ is just a 'string'.  
+
+We place _IFile_ at the end of the function definition to tell the TypeScript linter we expect a File object to be returned by this function.  
 
 #### Initialise the variables and check the inputs
 
@@ -710,16 +727,19 @@ export function get_bam_file_from_directory(input_dir: IDirectory, bam_nameroot:
 
 </details>
 
-### Compile the typescript
+### Transpile TypeScript to JavaScript
 
 We use the tsc function to compile our code to JavaScript.
 
 Since we have a cleaned directory we use the `cwl-ica typescript-expression-validate` command to
-temporarily populate install the _package.json_ requirements, convert the typescript into javascript, run the test suite and 
-then convert the javascript into specialised cwljs code.  
+temporarily:
+* install all the requirements inside _package.json_
+* convert the typescript into javascript, 
+* run the test suite
+* convert the javascript into specialised cwljs code.  
 
 Non cwl-ica cli users can use the `validate_typescript_expressions_directory.sh` script from the 
-[cwl-ica bin directory][cwl_ica_bin_dir] to complete this process.
+[cwl-ica bin directory][cwl_ica_cli_bin_dir] to complete this process.
 
 ```bash
 cwl-ica typescript-expression-validate \
@@ -738,7 +758,7 @@ Our backtick strings have also been replaced with _concat_ methods.
 
 We should also have a .cwljs file in our directory, this is the one we will include in our expression.
 
-If you haven't done so already, I recommend overriding the cwljs file type as JavaScript in your IDE. 
+If you haven't done so already, I recommend [overriding the cwljs file type][override_file_type_jetbrains] as JavaScript in your IDE. 
 
 ### Build the test suite
 
@@ -1181,7 +1201,7 @@ If a node_modules directory is created under your typescript-expression director
 
 For cwl-ica users, just make sure your conda env is up-to-date and re-run the _install.sh_ script in the [cwl-ica cli repo][cwl_ica_cli].
 
-For non cwl-ica users, this install.sh script performs the following tasks on the cwl-ica conda repo.  
+For non cwl-ica users, this install.sh script performs the following tasks on the cwl-ica conda repo that you will need to perform manually.
 
 1. Checks yarn is NOT installed by conda (removes it if so)
 2. Installs npm (v18+)
@@ -1190,6 +1210,10 @@ For non cwl-ica users, this install.sh script performs the following tasks on th
 5. Runs _corepack enable_ and _corepack prepate yarn@stable --activate_ 
 6. Instead installs yarn via npm
 7. Installs pnpm via npm
+
+You may use the instructions under [#initialising-the-typescript-directory](#initialising-the-typescript-directory) to guide you.
+
+
 
 #### Step 2: Add a package.json to the top of your git repo 
 > This is CWL_ICA_REPO_PATH for cwl-ica users
@@ -1204,6 +1228,7 @@ The package.json should have the following contents
     "@types/jest": "^29.0.2",
     "@types/node": "^18.7.18",
     "cwl-ts-auto": "^0.1.3",
+    "cwlts": "^1.23.6",
     "jest": "^29.0.3",
     "ts-jest": "^29.0.1",
     "typescript": "^4.8.3"
@@ -1320,8 +1345,10 @@ Create a new file foo.ts in the top directory and see if the autocompletion for 
 [ts_jest]: https://kulshekhar.github.io/ts-jest/docs/
 [rabix_cwlts]: https://github.com/rabix/cwl-ts
 [get_bam_file_from_directory_rabix]: https://github.com/umccr/cwl-ica/tree/main/expressions/get-bam-file-from-directory/1.0.1-rabix
-[vscode_section]: vscode-users
+[vscode_section]: #vscode-users
 [vscode_set_npm]: images/vscode_set_npm.png
 [vscode_set_typescript]: images/vscode_set_typescript.png
 [vscode_confirm_working_correctly]: images/vscode_confirm_working_correctly.gif
 [webstorm_confirm_working_correctly]: images/webstorm_confirm_working_correctly.gif
+[stack_overflow_typescript]: https://stackoverflow.com/questions/tagged/typescript
+[override_file_type_jetbrains]: https://www.jetbrains.com/help/idea/creating-and-registering-file-types.html#configure-associations-between-filename-patterns-and-file-types
